@@ -3,14 +3,10 @@ import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App.jsx'
 import './styles/global.css'
+import { resolveInitialTheme } from './utils/theme'
 
-// Set saved theme before first React mount to avoid flash.
-try {
-  const saved = localStorage.getItem('asc_theme_mode')
-  document.documentElement.setAttribute('data-theme', saved === 'light' ? 'light' : 'dark')
-} catch {
-  document.documentElement.setAttribute('data-theme', 'dark')
-}
+// Match saved preference or user OS color scheme before first React mount to avoid flash.
+document.documentElement.setAttribute('data-theme', resolveInitialTheme())
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

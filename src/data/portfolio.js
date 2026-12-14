@@ -12,9 +12,8 @@ export const profile = {
   firstName: 'Anmol Singh',
   lastName: 'Chhetri',
   eyebrow: "Hello, I'm",
-  badge: 'Open to SOC & Blue Team Roles · Kathmandu',
+  badge: 'Incident Triage · Threat Troubleshooting · Remediation',
   role: 'Security Analyst · Blue Team Operations & Threat Detection',
-  location: 'Kirtipur, Kathmandu, Nepal',
   email: 'anmolsinghchetri34@gmail.com',
   domain: 'anmolsinghchhetri.com.np',
   github: 'https://github.com/anmol-chhetri-G',
@@ -22,7 +21,6 @@ export const profile = {
   currently: {
     label: 'Current Focus',
     line1: 'Blue Team & SOC Operations',
-    subline: 'Ex-Cybanext · Aug – Nov 2026',
     tools: ['Splunk', 'Elastic', 'Wazuh'],
   },
   metrics: [
@@ -33,8 +31,8 @@ export const profile = {
   summary:
     'Incident triage, SIEM detection engineering, and low-level telemetry tools built in Python, Rust, C, and Bash.',
   aboutSimple:
-    'I’m an Ethical Hacking & Cybersecurity undergraduate in Kathmandu and an ex-Cybanext Security Analyst. I build raw-socket detectors and tune SIEM rules so real intrusions stand out from background noise.',
-  aboutChips: ['Softwarica · Coventry BSc', 'Ex-Cybanext SOC', 'Kathmandu, Nepal'],
+    'I’m a Cybersecurity undergraduate and Security Analyst. I build raw-socket detectors and tune SIEM rules so real intrusions stand out from background noise.',
+  aboutChips: ['Softwarica · Coventry BSc', 'SIEM & Log Triage', 'Packet Telemetry'],
   education: [
     {
       title: 'BSc (Hons) Ethical Hacking and Cybersecurity',

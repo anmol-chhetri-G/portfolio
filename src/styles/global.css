@@ -1587,17 +1587,9 @@ footer {
 
 .footer-inner {
   display: flex;
-  justify-content: space-between;
+  justify-content: center;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-}
-
-.footer-meta {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  flex-wrap: wrap;
+  text-align: center;
 }
 
 .footer-exit {
@@ -1606,21 +1598,6 @@ footer {
 
 .footer-exit span {
   color: #f99d1b;
-}
-
-.footer-replay {
-  font-family: var(--mono);
-  font-size: 11.5px;
-  color: #f99d1b;
-  background: rgba(249, 157, 27, 0.12);
-  border: 1px solid rgba(249, 157, 27, 0.35);
-  border-radius: 6px;
-  padding: 5px 10px;
-  cursor: pointer;
-}
-
-.footer-replay:hover {
-  background: rgba(249, 157, 27, 0.22);
 }
 
 /* ============================================================
@@ -1738,6 +1715,16 @@ footer {
   overflow-x: auto;
   font-size: 13px;
   line-height: 1.65;
+}
+
+pre code {
+  display: block;
+  font-size: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  color: inherit;
 }
 
 /* ============================================================

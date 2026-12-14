@@ -117,7 +117,9 @@ export default function HeroAvatar() {
       <div className="dossier-footer">
         <div className="dossier-kicker">{profile.currently.label}</div>
         <div className="dossier-role">{profile.currently.line1}</div>
-        <div className="dossier-subline">{profile.currently.subline}</div>
+        {profile.currently.subline && (
+          <div className="dossier-subline">{profile.currently.subline}</div>
+        )}
 
         <div className="dossier-pills">
           {profile.currently.tools.map((tool) => (

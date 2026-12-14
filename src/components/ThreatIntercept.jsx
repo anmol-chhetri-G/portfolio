@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
+const SWEEP_SEEN_KEY = 'asc_soc_sweep_seen'
+
 const SCENARIOS = [
   {
     id: 'SOC-104',
@@ -69,6 +71,22 @@ const TIMINGS = {
   doneMs: 6000,
 }
 
+function hasSeenInitialSweep() {
+  try {
+    return localStorage.getItem(SWEEP_SEEN_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+
+function markSweepSeen() {
+  try {
+    localStorage.setItem(SWEEP_SEEN_KEY, '1')
+  } catch {
+    // Ignore storage failures in restricted contexts.
+  }
+}
+
 function BugGlyph() {
   return (
     <svg className="sweep-bug-svg" viewBox="0 0 48 48" fill="none" aria-hidden="true">
@@ -104,11 +122,11 @@ function ShieldIcon({ phase }) {
 }
 
 /**
- * 6-second automated/on-demand Blue Team bug spawn & systematic catch HUD.
- * Runs automatically once after Hero settles and can be replayed via Footer or
- * `window.spawnSecurityActivity()`, without showing a floating trigger pill.
+ * 6-second Blue Team bug spawn & systematic catch HUD.
+ * Auto-runs only on the visitor's first visit (persisted in localStorage so
+ * page refreshes stay calm), while remaining callable via `window.spawnSecurityActivity()`.
  */
-export default function ThreatIntercept({ ready, externalTriggerKey = 0 }) {
+export default function ThreatIntercept({ ready }) {
   const [phase, setPhase] = useState('idle')
   const [scenarioIdx, setScenarioIdx] = useState(0)
   const timersRef = useRef([])
@@ -137,35 +155,37 @@ export default function ThreatIntercept({ ready, externalTriggerKey = 0 }) {
     ]
   }, [clearTimers])
 
-  // Auto-run once shortly after initial boot settles (skipped under reduced motion).
+  // Auto-run only once per browser (skipped on refreshes and under reduced motion).
   useEffect(() => {
     if (!ready || autoRanRef.current) return
     autoRanRef.current = true
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reducedMotion) return
+    if (reducedMotion || hasSeenInitialSweep()) return
 
     const bootTimer = window.setTimeout(() => {
+      markSweepSeen()
       launchSweep()
     }, 1050)
     return () => window.clearTimeout(bootTimer)
   }, [ready, launchSweep])
 
-  // Support external triggers (e.g., Footer button).
-  useEffect(() => {
-    if (externalTriggerKey > 0) {
-      launchSweep()
-    }
-  }, [externalTriggerKey, launchSweep])
-
-  // Expose a global helper so the activity can also be spawned programmatically.
+  // Expose manual helpers for console testing/reset without showing UI buttons.
   useEffect(() => {
     window.spawnSecurityActivity = launchSweep
+    window.resetSecuritySweep = () => {
+      try {
+        localStorage.removeItem(SWEEP_SEEN_KEY)
+      } catch {
+        // Ignore storage errors.
+      }
+    }
     return () => {
       clearTimers()
       if (window.spawnSecurityActivity === launchSweep) {
         delete window.spawnSecurityActivity
       }
+      delete window.resetSecuritySweep
     }
   }, [launchSweep, clearTimers])
 

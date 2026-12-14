@@ -53,7 +53,10 @@ const browser = await launchBrowser()
 
 try {
   // ---- A. Production home page & Talonflame boot ---------------------------
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+  const page = await browser.newPage({
+    viewport: { width: 1280, height: 900 },
+    colorScheme: 'dark',
+  })
   const errors = []
   page.on('pageerror', (e) => errors.push(`home pageerror: ${e.message}`))
   page.on('console', (m) => m.type() === 'error' && errors.push(`home console: ${m.text()}`))
@@ -91,6 +94,10 @@ try {
       fuiRings: document.querySelectorAll('.fui-ring').length,
       projects: [...document.querySelectorAll('.project h3')].map((h) => h.textContent),
       theme: document.documentElement.getAttribute('data-theme'),
+      badge: document.querySelector('.status-pill')?.textContent ?? '',
+      dossierText: document.querySelector('.dossier-footer')?.textContent ?? '',
+      footerButtons: document.querySelectorAll('footer button').length,
+      footerText: document.querySelector('footer')?.textContent ?? '',
     }
   })
 
@@ -101,8 +108,17 @@ try {
     `${shape.columns} cols x ${shape.rows} rows`,
   )
   check('grid is a fixed fullscreen backdrop', shape.fixed, 'position: fixed')
-  check('defaults to dark Midnight Tyrian theme', shape.theme === 'dark', `theme="${shape.theme}"`)
+  check('follows user dark OS color scheme', shape.theme === 'dark', `theme="${shape.theme}"`)
   check('hero settles to exact headline', shape.heading === 'Anmol Singh Chhetri', `h1 "${shape.heading}"`)
+  check(
+    'hero pill & footer drop location, Ex-Cybanext subline, and replay buttons',
+    !shape.badge.includes('Kathmandu') &&
+      !shape.badge.includes('Open to') &&
+      !shape.dossierText.includes('Ex-Cybanext') &&
+      shape.footerButtons === 0 &&
+      !shape.footerText.includes('react + vite'),
+    `pill="${shape.badge}"`,
+  )
   check(
     'hero renders avatar-only character inside 3-ring target reticle (no flip)',
     shape.avatarSrc.includes('avatar') &&
@@ -224,14 +240,30 @@ try {
     content.tinkering.join(' | '),
   )
 
-  // Return to top, confirm floating sweep pill is hidden, and trigger the 6s SOC sweep via API.
+  // Check OS light theme preference adaptation cleanly before manual override.
+  const osLightPage = await browser.newPage({
+    viewport: { width: 1280, height: 900 },
+    colorScheme: 'light',
+  })
+  await osLightPage.goto(`${PREVIEW}/`, { waitUntil: 'networkidle' })
+  const osLightTheme = await osLightPage.evaluate(() => ({
+    attr: document.documentElement.getAttribute('data-theme'),
+    saved: localStorage.getItem('asc_theme_mode'),
+  }))
+  check(
+    'adapts automatically to user light OS color scheme without overwriting storage',
+    osLightTheme.attr === 'light' && osLightTheme.saved === null,
+    `attr="${osLightTheme.attr}"`,
+  )
+  await osLightPage.close()
+
+  // Wait for first-visit 6s SOC sweep to complete cleanly or invoke manually & verify persistence across reload.
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
   const sweepPrereqs = await page.evaluate(() => ({
     hasGlobalFn: typeof window.spawnSecurityActivity === 'function',
+    hasReplayFn: typeof window.replayTalonLoader === 'function',
     floatingTriggerCount: document.querySelectorAll('.sweep-trigger').length,
-    footerSweepBtn: [...document.querySelectorAll('footer button')].some((b) =>
-      b.textContent?.includes('run threat sweep'),
-    ),
+    seenFlag: localStorage.getItem('asc_soc_sweep_seen'),
   }))
   await page.evaluate(() => window.spawnSecurityActivity())
   await page.waitForSelector('.sweep-hud[data-phase="spawn"]', { timeout: 1500 })
@@ -263,10 +295,11 @@ try {
   )
   await page.waitForSelector('.sweep-hud', { state: 'detached', timeout: 3000 })
   check(
-    '6s SOC sweep hides floating pill, catches bug off avatar, reports IP, and confirms SYSTEM SECURE',
+    '6s SOC sweep runs cleanly without buttons, stays off avatar, reports IP, and marks SYSTEM SECURE',
     sweepPrereqs.hasGlobalFn &&
+      sweepPrereqs.hasReplayFn &&
       sweepPrereqs.floatingTriggerCount === 0 &&
-      sweepPrereqs.footerSweepBtn &&
+      sweepPrereqs.seenFlag === '1' &&
       spawnedBug &&
       alertGeometry.hasIp &&
       !alertGeometry.hasEmDash &&
@@ -274,6 +307,12 @@ try {
       secureText.includes('SYSTEM SECURE'),
     `${secureText}`,
   )
+
+  // Verify refreshing the page does NOT auto-spawn the bug a second time.
+  await page.reload({ waitUntil: 'networkidle' })
+  await page.waitForTimeout(1800)
+  const respawnedOnRefresh = await page.evaluate(() => Boolean(document.querySelector('.sweep-hud')))
+  check('bug sweep does not re-trigger automatically on page refresh', !respawnedOnRefresh)
 
   const contact = await page.evaluate(() => ({
     heading: document.querySelector('#contact h2')?.textContent ?? '',
@@ -291,8 +330,8 @@ try {
     contact.rows.join(' · '),
   )
 
-  // Replay 3D WebGL Flame Charge loader, verify canvas & HUD, then test skip control.
-  await page.click('button:has-text("replay talonflame")')
+  // Programmatic replay of 3D WebGL Flame Charge loader, verify canvas & HUD, then test skip control.
+  await page.evaluate(() => window.replayTalonLoader())
   await page.waitForSelector('.talon-loader', { state: 'visible', timeout: 2000 })
   await page.waitForTimeout(450)
   const loaderState = await page.evaluate(() => {
@@ -336,20 +375,26 @@ try {
 
   const res = await deep.goto(`${PREVIEW}/projects/network-ids`, { waitUntil: 'networkidle' })
   await deep.waitForSelector('.talon-loader', { state: 'detached', timeout: 8500 })
-  const deepState = await deep.evaluate(() => ({
-    title: document.title,
-    h1: document.querySelector('h1')?.textContent,
-    archSteps: document.querySelectorAll('.arch-step').length,
-    hasSnippet: Boolean(document.querySelector('.code-panel pre code')?.textContent),
-    repo: document.querySelector('.detail .cta-row a')?.href ?? '',
-  }))
+  const deepState = await deep.evaluate(() => {
+    const codeEl = document.querySelector('.code-panel pre code')
+    const codeBg = codeEl ? getComputedStyle(codeEl).backgroundColor : ''
+    return {
+      title: document.title,
+      h1: document.querySelector('h1')?.textContent,
+      archSteps: document.querySelectorAll('.arch-step').length,
+      hasSnippet: Boolean(codeEl?.textContent),
+      snippetBgTransparent: codeBg === 'rgba(0, 0, 0, 0)' || codeBg === 'transparent',
+      repo: document.querySelector('.detail .cta-row a')?.href ?? '',
+    }
+  })
   check('deep link responds 200', res.status() === 200, `HTTP ${res.status()}`)
   check(
-    'case-study page updates title and renders architecture + snippet',
+    'case-study page updates title and renders readable snippet + architecture',
     deepState.h1 === 'Network Intrusion Detection System' &&
       deepState.title.includes('Network Intrusion Detection System') &&
       deepState.archSteps === 4 &&
-      deepState.hasSnippet,
+      deepState.hasSnippet &&
+      deepState.snippetBgTransparent,
     `title="${deepState.title}"`,
   )
   check(

@@ -8,17 +8,9 @@ import ThreatIntercept from './components/ThreatIntercept'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
 import ProjectDetail from './pages/ProjectDetail'
+import { getSavedTheme, resolveInitialTheme, saveThemePreference } from './utils/theme'
 
-const THEME_STORAGE_KEY = 'asc_theme_mode'
 const LOAD_DELAY_THRESHOLD_MS = 280
-
-function readInitialTheme() {
-  try {
-    return localStorage.getItem(THEME_STORAGE_KEY) === 'light' ? 'light' : 'dark'
-  } catch {
-    return 'dark'
-  }
-}
 
 function getInitialLoaderStatus() {
   try {
@@ -69,10 +61,9 @@ function whenBrowserLoaded(signal) {
 }
 
 export default function App() {
-  const [theme, setTheme] = useState(readInitialTheme)
+  const [theme, setTheme] = useState(resolveInitialTheme)
   const [toast, setToast] = useState('')
   const [bootKey, setBootKey] = useState(0)
-  const [sweepKey, setSweepKey] = useState(0)
   const [loaderStatus, setLoaderStatus] = useState(getInitialLoaderStatus)
   const [pageLoaded, setPageLoaded] = useState(() => loaderStatus === 'done')
   const [isReplay, setIsReplay] = useState(false)
@@ -107,19 +98,21 @@ export default function App() {
     }
   }, [loaderStatus, pageLoaded])
 
+  // Apply current theme attribute and follow OS theme changes until user toggles manually.
   useEffect(() => {
-    const root = document.documentElement
-    if (theme === 'light') {
-      root.setAttribute('data-theme', 'light')
-    } else {
-      root.setAttribute('data-theme', 'dark')
-    }
-    try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme)
-    } catch {
-      // Ignore storage failures in restricted contexts.
-    }
+    document.documentElement.setAttribute('data-theme', theme)
   }, [theme])
+
+  useEffect(() => {
+    const schemeQuery = window.matchMedia('(prefers-color-scheme: light)')
+    const onSystemChange = (e) => {
+      if (!getSavedTheme()) {
+        setTheme(e.matches ? 'light' : 'dark')
+      }
+    }
+    schemeQuery.addEventListener('change', onSystemChange)
+    return () => schemeQuery.removeEventListener('change', onSystemChange)
+  }, [])
 
   const notify = useCallback((message) => {
     setToast(message)
@@ -130,6 +123,7 @@ export default function App() {
   const toggleTheme = useCallback(() => {
     setTheme((prev) => {
       const next = prev === 'light' ? 'dark' : 'light'
+      saveThemePreference(next)
       notify(next === 'light' ? 'Switched to Tyrian Light' : 'Switched to Midnight Tyrian')
       return next
     })
@@ -147,9 +141,14 @@ export default function App() {
     setLoaderStatus('open')
   }, [])
 
-  const triggerSweep = useCallback(() => {
-    setSweepKey((k) => k + 1)
-  }, [])
+  useEffect(() => {
+    window.replayTalonLoader = replayLoader
+    return () => {
+      if (window.replayTalonLoader === replayLoader) {
+        delete window.replayTalonLoader
+      }
+    }
+  }, [replayLoader])
 
   const loaderOpen = loaderStatus === 'open'
   const appReady = loaderStatus === 'done'
@@ -163,7 +162,7 @@ export default function App() {
         onDone={handleLoaderDone}
         onReplay={replayLoader}
       />
-      <ThreatIntercept ready={appReady} externalTriggerKey={sweepKey} />
+      <ThreatIntercept ready={appReady} />
       <ScrollManager />
       <Nav theme={theme} onToggleTheme={toggleTheme} />
 
@@ -173,7 +172,7 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Routes>
 
-      <Footer onReplayLoader={replayLoader} onTriggerSweep={triggerSweep} />
+      <Footer />
 
       {toast && (
         <div className="toast" role="status" aria-live="polite">
