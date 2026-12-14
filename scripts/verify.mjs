@@ -66,19 +66,19 @@ try {
   const shape = await page.evaluate(() => {
     const dots = [...document.querySelectorAll('.dot')]
     const grid = document.querySelector('.dot-grid')
-    const front = document.querySelector('.avatar-face--front img')
-    const back = document.querySelector('.avatar-face--back img')
+    const heroAvatar = document.querySelector('.hero-avatar-frame img')
     return {
       count: dots.length,
       columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
       rows: new Set(dots.map((d) => Math.round(d.getBoundingClientRect().top))).size,
       fixed: getComputedStyle(grid).position === 'fixed',
       heading: document.querySelector('h1')?.textContent,
-      frontSrc: front?.getAttribute('src') ?? '',
-      frontLoaded: Boolean(front && front.complete && front.naturalWidth > 0),
-      backSrc: back?.getAttribute('src') ?? '',
-      backLoaded: Boolean(back && back.complete && back.naturalWidth > 0),
+      avatarSrc: heroAvatar?.getAttribute('src') ?? '',
+      avatarLoaded: Boolean(heroAvatar && heroAvatar.complete && heroAvatar.naturalWidth > 0),
+      heroProfileImgs: document.querySelectorAll('.hero img[src*="profile"]').length,
+      flipControls: document.querySelectorAll('.avatar-flip-btn, .hint-flip-btn').length,
       hudRings: document.querySelectorAll('.hud-ring-outer, .hud-ring-inner').length,
+      fuiRings: document.querySelectorAll('.fui-ring').length,
       projects: [...document.querySelectorAll('.project h3')].map((h) => h.textContent),
       theme: document.documentElement.getAttribute('data-theme'),
     }
@@ -94,13 +94,14 @@ try {
   check('defaults to dark Midnight Tyrian theme', shape.theme === 'dark', `theme="${shape.theme}"`)
   check('hero settles to exact headline', shape.heading === 'Anmol Singh Chhetri', `h1 "${shape.heading}"`)
   check(
-    'hero flip portrait renders hacker HUD rings and loads both photos',
-    shape.frontSrc.includes('profile') &&
-      shape.frontLoaded &&
-      shape.backSrc.includes('avatar') &&
-      shape.backLoaded &&
-      shape.hudRings === 2,
-    `${shape.frontSrc} <-> ${shape.backSrc}`,
+    'hero renders avatar-only character inside 3-ring target reticle (no flip)',
+    shape.avatarSrc.includes('avatar') &&
+      shape.avatarLoaded &&
+      shape.heroProfileImgs === 0 &&
+      shape.flipControls === 0 &&
+      shape.hudRings === 2 &&
+      shape.fuiRings === 3,
+    `${shape.avatarSrc} (${shape.fuiRings} rings, flip=${shape.flipControls})`,
   )
   check(
     'four projects render with recruiter-safe naming',
@@ -119,32 +120,22 @@ try {
     dossierTools.join(' · '),
   )
 
-  await page.click('.hint-flip-btn')
-  const flippedByButton = await page.evaluate(() =>
-    document.querySelector('.avatar-flip-btn')?.classList.contains('flipped'),
-  )
-  check('flip button toggles character portrait on tap/click', Boolean(flippedByButton))
-  await page.click('.hint-flip-btn')
-
-  // Verify Snapchat-style hover flip + sticky hold after mouseleave.
-  await page.hover('.avatar-flip-btn')
-  const flippedOnHover = await page.evaluate(() =>
-    document.querySelector('.avatar-flip-btn')?.classList.contains('flipped'),
-  )
-  await page.mouse.move(10, 10)
-  await page.waitForTimeout(800)
-  const stillHolding = await page.evaluate(() =>
-    document.querySelector('.avatar-flip-btn')?.classList.contains('flipped'),
-  )
-  await page.waitForTimeout(2800)
-  const revertedAfterHold = await page.evaluate(
-    () => !document.querySelector('.avatar-flip-btn')?.classList.contains('flipped'),
-  )
+  // Verify smooth wheel scrolling eases over frames rather than jumping, then #top restores 0.
+  await page.mouse.wheel(0, 500)
+  await page.waitForTimeout(40)
+  const wheelMid = await page.evaluate(() => window.scrollY)
+  await page.waitForTimeout(650)
+  const wheelSettled = await page.evaluate(() => window.scrollY)
   check(
-    'portrait flips on hover, holds after cursor leaves, then reverts',
-    Boolean(flippedOnHover && stillHolding && revertedAfterHold),
-    `hover=${flippedOnHover}, hold@800ms=${stillHolding}, revert@3.6s=${revertedAfterHold}`,
+    'wheel scrolling interpolates smoothly over frames',
+    wheelMid > 10 && wheelMid < 470 && wheelSettled >= 475,
+    `mid@40ms=${Math.round(wheelMid)}px, settled=${Math.round(wheelSettled)}px`,
   )
+
+  await page.click('.nav-logo')
+  await page.waitForTimeout(750)
+  const backAtTop = await page.evaluate(() => window.scrollY)
+  check('nav logo smoothly scrolls back to top', backAtTop <= 5, `scrollY=${Math.round(backAtTop)}px`)
 
   // ---- B. Static grid, interactive controls, theme toggle, reveal ----------
   const first = await readTransforms(page)
@@ -189,7 +180,8 @@ try {
     jobs: [...document.querySelectorAll('#experience .job h3')].map((h) => h.textContent),
     periods: [...document.querySelectorAll('#experience .job-period')].map((s) => s.textContent),
     aboutPhotoLoaded: Boolean(
-      document.querySelector('.about-photo-box img')?.complete &&
+      document.querySelector('.about-photo-box img')?.getAttribute('src')?.includes('profile') &&
+        document.querySelector('.about-photo-box img')?.complete &&
         document.querySelector('.about-photo-box img')?.naturalWidth > 0,
     ),
     certVisuals: document.querySelectorAll('.cert-plaque, .cert-real-img').length,

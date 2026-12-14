@@ -453,7 +453,7 @@ h2 {
 }
 
 /* ============================================================
-   Hero — Tight above-the-fold layout + 3D flip portrait card
+   Hero — Tight above-the-fold layout + illustrated avatar reticle
    ============================================================ */
 .hero {
   position: relative;
@@ -695,7 +695,7 @@ h2 {
   color: var(--text);
 }
 
-/* Hero Right Column: Snapchat-style 3D Flip Portrait + Tyrian Footer Band */
+/* Hero Right Column: Target-Scope Reticle Avatar + Tyrian Footer Band */
 .hero-right {
   display: flex;
   justify-content: center;
@@ -717,17 +717,13 @@ h2 {
   justify-content: center;
 }
 
-.avatar-flip-btn {
+.hero-avatar-stage {
   position: relative;
   width: 280px;
   height: 280px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  border: 0;
-  background: transparent;
-  padding: 0;
-  cursor: pointer;
   border-radius: 50%;
 }
 
@@ -752,58 +748,27 @@ h2 {
   animation: ringOrbit 36s linear infinite;
 }
 
-.avatar-flip-btn.flipped .fui-ring {
+.hero-avatar-stage:hover .fui-ring {
   filter: drop-shadow(0 0 8px rgba(249, 157, 27, 0.36));
 }
 
-.avatar-flip-scene {
+.hero-avatar-frame {
   position: relative;
   z-index: 1;
   width: 190px;
   height: 190px;
   border-radius: 50%;
-  perspective: 1200px;
-}
-
-.avatar-flip-inner {
-  position: relative;
-  display: block;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-.avatar-flip-btn.flipped .avatar-flip-inner {
-  transform: rotateY(180deg);
-}
-
-.avatar-face {
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
   padding: 5px;
   background: var(--bg);
-  backface-visibility: hidden;
   overflow: hidden;
 }
 
-.avatar-face--back {
-  transform: rotateY(180deg);
-}
-
-.avatar-face img {
+.hero-avatar-frame img {
   width: 100%;
   height: 100%;
   border-radius: 50%;
   object-fit: cover;
   display: block;
-}
-
-.avatar-face--front img {
-  object-position: 50% 62%;
-  transform: scale(1.68);
-  transform-origin: 50% 56%;
 }
 
 .avatar-status-badge {
@@ -880,26 +845,6 @@ h2 {
   border: 1px solid rgba(244, 238, 224, 0.14);
   border-radius: 6px;
   padding: 4px 10px;
-}
-
-.hint-flip-btn {
-  margin-top: 12px;
-  font-family: var(--mono);
-  font-size: 11px;
-  padding: 6px 14px;
-  border-radius: 999px;
-  background: rgba(244, 238, 224, 0.08);
-  border: 1px solid rgba(244, 238, 224, 0.18);
-  color: #f4eee0;
-  cursor: pointer;
-  transition: border-color 0.2s ease, background-color 0.2s ease, color 0.2s ease;
-}
-
-.hint-flip-btn:hover,
-.hint-flip-btn.active {
-  border-color: #f99d1b;
-  background: rgba(249, 157, 27, 0.18);
-  color: #f99d1b;
 }
 
 .console-btn {
@@ -1838,10 +1783,6 @@ footer {
     animation: none !important;
   }
 
-  .avatar-flip-inner {
-    transition: none !important;
-  }
-
   *,
   *::before,
   *::after {
@@ -1927,12 +1868,12 @@ footer {
     padding: 24px 18px 20px;
   }
 
-  .avatar-flip-btn {
+  .hero-avatar-stage {
     width: 244px;
     height: 244px;
   }
 
-  .avatar-flip-scene {
+  .hero-avatar-frame {
     width: 170px;
     height: 170px;
   }

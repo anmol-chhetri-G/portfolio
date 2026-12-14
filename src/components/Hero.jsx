@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { profile } from '../data/portfolio'
 import { copyToClipboard } from '../utils/clipboard'
-import AvatarFlip from './AvatarFlip'
+import HeroAvatar from './HeroAvatar'
 
 const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&'
 
@@ -92,9 +93,9 @@ export default function Hero({ onToast, ready = true }) {
             </div>
 
             <div className="cta-row">
-              <a className="btn btn-primary" href="#work">
+              <Link className="btn btn-primary" to="/#work">
                 Inspect Detections →
-              </a>
+              </Link>
               <button
                 type="button"
                 className="btn btn-ghost"
@@ -119,7 +120,7 @@ export default function Hero({ onToast, ready = true }) {
           </div>
 
           <div className="hero-right">
-            <AvatarFlip />
+            <HeroAvatar />
           </div>
         </div>
       </div>

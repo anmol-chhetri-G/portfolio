@@ -1,75 +1,18 @@
-import { useEffect, useRef, useState } from 'react'
 import avatarCharacter from '../assets/avatar-character.jpg'
-import profilePhoto from '../assets/profile.jpg'
 import { profile } from '../data/portfolio'
 
-const HOLD_AFTER_LEAVE_MS = 3200
-
 /**
- * Clean Iron Man-inspired target-scope reticle + Snapchat-style 3D flip portrait:
- * 3 spaced concentric scope rings with cardinal target ticks around the portrait;
- * hovering/tapping flips to the animated character and holds ~3.2s on leave.
+ * Illustrated avatar framed inside a clean Iron Man-inspired target-scope
+ * reticle, paired with the Tyrian Blue Blue-Team status footer.
  */
-export default function AvatarFlip() {
-  const [flipped, setFlipped] = useState(false)
-  const [holding, setHolding] = useState(false)
-  const holdTimer = useRef(0)
-  const hoveredRef = useRef(false)
-
-  useEffect(() => {
-    return () => window.clearTimeout(holdTimer.current)
-  }, [])
-
-  const scheduleFlipBack = () => {
-    window.clearTimeout(holdTimer.current)
-    setHolding(true)
-    holdTimer.current = window.setTimeout(() => {
-      setFlipped(false)
-      setHolding(false)
-    }, HOLD_AFTER_LEAVE_MS)
-  }
-
-  const handleMouseEnter = () => {
-    hoveredRef.current = true
-    window.clearTimeout(holdTimer.current)
-    setHolding(false)
-    setFlipped(true)
-  }
-
-  const handleMouseLeave = () => {
-    hoveredRef.current = false
-    if (flipped) {
-      scheduleFlipBack()
-    }
-  }
-
-  const handleFlipToggle = (e) => {
-    if (e.currentTarget.classList.contains('avatar-flip-btn') && e.detail !== 0 && hoveredRef.current) {
-      return
-    }
-    window.clearTimeout(holdTimer.current)
-    setFlipped((prev) => {
-      const next = !prev
-      if (next) {
-        scheduleFlipBack()
-      } else {
-        setHolding(false)
-      }
-      return next
-    })
-  }
-
+export default function HeroAvatar() {
   return (
     <div className="dossier-card">
       <div className="dossier-stage">
-        <button
-          type="button"
-          className={`avatar-flip-btn${flipped ? ' flipped' : ''}${holding ? ' holding' : ''}`}
-          onMouseEnter={handleMouseEnter}
-          onMouseLeave={handleMouseLeave}
-          onClick={handleFlipToggle}
-          aria-pressed={flipped}
-          aria-label={`Portrait of ${profile.name} — hover or tap to flip between photo and animated character`}
+        <div
+          className="hero-avatar-stage"
+          role="img"
+          aria-label={`Illustrated avatar of ${profile.name}`}
         >
           {/* Outer scope: sparse precision ring + 4 cardinal brackets */}
           <svg
@@ -163,19 +106,12 @@ export default function AvatarFlip() {
             />
           </svg>
 
-          <span className="avatar-flip-scene">
-            <span className="avatar-flip-inner">
-              <span className="avatar-face avatar-face--front">
-                <img src={profilePhoto} alt={profile.name} />
-              </span>
-              <span className="avatar-face avatar-face--back">
-                <img src={avatarCharacter} alt={`${profile.name} animated character`} />
-              </span>
-            </span>
-          </span>
+          <div className="hero-avatar-frame">
+            <img src={avatarCharacter} alt={`${profile.name} illustrated character`} />
+          </div>
 
           <span className="avatar-status-badge" aria-hidden="true" />
-        </button>
+        </div>
       </div>
 
       <div className="dossier-footer">
@@ -190,19 +126,6 @@ export default function AvatarFlip() {
             </span>
           ))}
         </div>
-
-        <button
-          type="button"
-          className={`hint-flip-btn${flipped ? ' active' : ''}`}
-          onClick={handleFlipToggle}
-          aria-pressed={flipped}
-        >
-          {flipped
-            ? holding
-              ? '↻ Character · holding 3s'
-              : '↻ Back to Photo'
-            : '↻ Flip to Character'}
-        </button>
       </div>
     </div>
   )
