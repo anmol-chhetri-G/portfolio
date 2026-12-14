@@ -76,7 +76,7 @@ export default function App() {
 
   return (
     <div className="app">
-      <TalonLoader open={loaderOpen} bootKey={bootKey} onDone={handleLoaderDone} />
+      <TalonLoader open={loaderOpen} bootKey={bootKey} onDone={handleLoaderDone} onReplay={replayLoader} />
       <ThreatIntercept ready={!loaderOpen} externalTriggerKey={sweepKey} />
       <ScrollManager />
       <Nav theme={theme} onToggleTheme={toggleTheme} />

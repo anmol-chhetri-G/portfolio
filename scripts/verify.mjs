@@ -59,7 +59,7 @@ try {
   page.on('console', (m) => m.type() === 'error' && errors.push(`home console: ${m.text()}`))
 
   await page.goto(`${PREVIEW}/`, { waitUntil: 'networkidle' })
-  await page.waitForSelector('.talon-loader', { state: 'detached', timeout: 4000 })
+  await page.waitForSelector('.talon-loader', { state: 'detached', timeout: 8500 })
   // Allow the post-boot hero name scramble (~450ms) to finish settling.
   await page.waitForTimeout(650)
 
@@ -273,13 +273,38 @@ try {
     contact.rows.join(' · '),
   )
 
+  // Replay 3D WebGL Flame Charge loader, verify canvas & HUD, then test skip control.
+  await page.click('button:has-text("replay talonflame")')
+  await page.waitForSelector('.talon-loader', { state: 'visible', timeout: 2000 })
+  await page.waitForTimeout(450)
+  const loaderState = await page.evaluate(() => {
+    const loader = document.querySelector('.talon-loader')
+    const canvas = document.querySelector('.talon-webgl canvas')
+    const rect = canvas?.getBoundingClientRect()
+    return {
+      phase: loader?.getAttribute('data-phase') ?? '',
+      fallback: loader?.getAttribute('data-fallback') ?? null,
+      hasCanvas: Boolean(rect && rect.width > 0 && rect.height > 0),
+      readout: document.querySelector('.talon-rig-readout')?.textContent ?? '',
+    }
+  })
+  await page.click('.talon-skip')
+  await page.waitForSelector('.talon-loader', { state: 'detached', timeout: 2500 })
+  check(
+    'Talonflame Flame Charge v3 loader mounts 3D canvas/HUD and skips cleanly',
+    (loaderState.hasCanvas || loaderState.fallback === 'true') &&
+      loaderState.phase.length > 0 &&
+      loaderState.readout.length > 0,
+    `${loaderState.hasCanvas ? '3D WebGL' : 'CSS fallback'} · phase=${loaderState.phase}`,
+  )
+
   // ---- C. SPA routing & 3D 404 cube ----------------------------------------
   const deep = await browser.newPage({ viewport: { width: 1280, height: 900 } })
   deep.on('pageerror', (e) => errors.push(`deep pageerror: ${e.message}`))
   deep.on('console', (m) => m.type() === 'error' && errors.push(`deep console: ${m.text()}`))
 
   const res = await deep.goto(`${PREVIEW}/projects/network-ids`, { waitUntil: 'networkidle' })
-  await deep.waitForSelector('.talon-loader', { state: 'detached', timeout: 4000 })
+  await deep.waitForSelector('.talon-loader', { state: 'detached', timeout: 8500 })
   const deepState = await deep.evaluate(() => ({
     title: document.title,
     h1: document.querySelector('h1')?.textContent,
@@ -324,7 +349,7 @@ try {
   mobile.on('console', (m) => m.type() === 'error' && errors.push(`mobile console: ${m.text()}`))
 
   await mobile.goto(`${PREVIEW}/`, { waitUntil: 'networkidle' })
-  await mobile.waitForSelector('.talon-loader', { state: 'detached', timeout: 4000 })
+  await mobile.waitForSelector('.talon-loader', { state: 'detached', timeout: 8500 })
   const mobileLayout = await mobile.evaluate(() => ({
     scrollWidth: document.documentElement.scrollWidth,
     clientWidth: document.documentElement.clientWidth,

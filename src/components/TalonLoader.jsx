@@ -1,117 +1,308 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import '../styles/talon-loader.css'
+import {
+  ACCEL_END,
+  BOOT_DURATION,
+  CHARGE_END,
+  CRUISE_END,
+  initTalonThreeScene,
+} from '../utils/talonScene'
+
+const INITIAL_READOUT = 'PEREGRINE FLIGHT RIG · FLAME CHARGE SYSTEMS'
 
 /**
- * Pure CSS Talonflame boot screen:
- * 1. Cruising flight (0% -> 84%) with steady wingbeats & rising embers.
- * 2. Flame ignition & high-speed dash (84% -> 100%) as loading finishes.
+ * Interactive Three.js 51-bone Talonflame Flame Charge intro sequence
+ * (with automatic CSS fallback when WebGL is unavailable).
  */
-function TalonStage({ onDone }) {
+function TalonStage({ onDone, onReplay }) {
   const [progress, setProgress] = useState(0)
-  const [phase, setPhase] = useState('fly')
+  const [phase, setPhase] = useState('cruise')
+  const [status, setStatus] = useState('BOOT // CRUISING FLIGHT')
+  const [readout, setReadout] = useState(INITIAL_READOUT)
+  const [fallback, setFallback] = useState(false)
   const [fading, setFading] = useState(false)
+
+  const mountRef = useRef(null)
+  const radarRef = useRef(null)
+  const heatRef = useRef(null)
+  const flashRef = useRef(null)
+
+  const onDoneRef = useRef(onDone)
+  const onReplayRef = useRef(onReplay)
+
+  useEffect(() => {
+    onDoneRef.current = onDone
+    onReplayRef.current = onReplay
+  }, [onDone, onReplay])
+
+  const lastPctRef = useRef(-1)
+  const lastPhaseRef = useRef('cruise')
+  const lastStatusRef = useRef('')
+  const lastReadoutRef = useRef('')
+  const finishingRef = useRef(false)
+  const finishTimerRef = useRef(0)
+  const skipRef = useRef(null)
+
+  const finishBoot = useCallback((fast = false) => {
+    if (finishingRef.current) return
+    finishingRef.current = true
+    setProgress(100)
+    setStatus('FLAME CHARGE // COMPLETE')
+    setFading(true)
+    finishTimerRef.current = window.setTimeout(
+      () => onDoneRef.current?.(),
+      fast ? 180 : 520,
+    )
+  }, [])
 
   useEffect(() => {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    const start = performance.now()
+    if (reducedMotion) {
+      onDoneRef.current?.()
+      return undefined
+    }
+
+    let disposed = false
     let rafId = 0
-    let igniteTimer = 0
-    let finishTimer = 0
+    let fallbackRafId = 0
+    let fallbackElapsed = 0
+    let fallbackStartedAt = 0
+    let sceneController = null
+    let lastTs = performance.now()
+    let usingFallback = false
 
-    const tick = (now) => {
-      if (reducedMotion) {
-        onDone()
-        return
+    const setProgressSafe = (value, message) => {
+      const pct = Math.max(0, Math.min(100, Math.round(value)))
+      if (pct !== lastPctRef.current) {
+        lastPctRef.current = pct
+        setProgress(pct)
       }
-      const elapsed = now - start
-      if (elapsed < 820) {
-        setProgress(Math.min(84, Math.round((elapsed / 820) * 84)))
-        rafId = requestAnimationFrame(tick)
-      } else {
-        setProgress(100)
-        setPhase('ignite')
-        igniteTimer = window.setTimeout(() => setFading(true), 460)
-        finishTimer = window.setTimeout(() => onDone(), 880)
+      if (message && message !== lastStatusRef.current) {
+        lastStatusRef.current = message
+        setStatus(message)
       }
     }
 
-    rafId = requestAnimationFrame(tick)
-
-    const onKey = (e) => {
-      if (e.key === 'Escape') onDone()
+    const setPhaseSafe = (nextPhase) => {
+      if (nextPhase !== lastPhaseRef.current) {
+        lastPhaseRef.current = nextPhase
+        setPhase(nextPhase)
+      }
     }
-    window.addEventListener('keydown', onKey)
+
+    const setReadoutSafe = (text) => {
+      if (text !== lastReadoutRef.current) {
+        lastReadoutRef.current = text
+        setReadout(text)
+      }
+    }
+
+    const stopLoops = () => {
+      if (rafId) {
+        window.cancelAnimationFrame(rafId)
+        rafId = 0
+      }
+      if (fallbackRafId) {
+        window.cancelAnimationFrame(fallbackRafId)
+        fallbackRafId = 0
+      }
+    }
+
+    const completeSequence = (fast = false) => {
+      stopLoops()
+      finishBoot(fast)
+    }
+    skipRef.current = () => completeSequence(true)
+
+    const startFallbackLoop = (reason) => {
+      if (disposed || finishingRef.current) return
+      usingFallback = true
+      setFallback(true)
+      setReadoutSafe(reason || '3D UNAVAILABLE · CSS FLAME CHARGE FALLBACK')
+      fallbackStartedAt = performance.now() - fallbackElapsed * 1000
+
+      const stepFallback = (now) => {
+        fallbackRafId = 0
+        if (disposed || document.hidden || finishingRef.current) return
+        fallbackElapsed = Math.min(BOOT_DURATION, (now - fallbackStartedAt) / 1000)
+
+        if (fallbackElapsed < CRUISE_END) {
+          setPhaseSafe('cruise')
+          setProgressSafe(8 + (fallbackElapsed / CRUISE_END) * 20, 'BOOT // CRUISING FLIGHT')
+        } else if (fallbackElapsed < ACCEL_END) {
+          setPhaseSafe('accelerate')
+          setProgressSafe(
+            28 + ((fallbackElapsed - CRUISE_END) / (ACCEL_END - CRUISE_END)) * 24,
+            'ACCELERATION // GATHERING HEAT',
+          )
+        } else if (fallbackElapsed < CHARGE_END) {
+          setPhaseSafe('ignite')
+          setProgressSafe(
+            52 + ((fallbackElapsed - ACCEL_END) / (CHARGE_END - ACCEL_END)) * 25,
+            'FLAME CHARGE // IGNITION',
+          )
+        } else {
+          setPhaseSafe('dash')
+          setProgressSafe(
+            77 + ((fallbackElapsed - CHARGE_END) / (BOOT_DURATION - CHARGE_END)) * 17,
+            'FLAME CHARGE // FULL VELOCITY',
+          )
+        }
+
+        if (fallbackElapsed >= BOOT_DURATION) {
+          completeSequence(false)
+          return
+        }
+        fallbackRafId = window.requestAnimationFrame(stepFallback)
+      }
+
+      fallbackRafId = window.requestAnimationFrame(stepFallback)
+    }
+
+    const startRenderLoop = () => {
+      if (disposed || !sceneController || rafId || document.hidden || finishingRef.current) return
+      lastTs = performance.now()
+      const tick = (now) => {
+        rafId = 0
+        if (disposed || document.hidden || finishingRef.current) return
+        const rawSec = Math.max(0, (now - lastTs) / 1000)
+        lastTs = now
+        sceneController.renderFrame(rawSec)
+        if (!disposed && !finishingRef.current && !rafId) {
+          rafId = window.requestAnimationFrame(tick)
+        }
+      }
+      rafId = window.requestAnimationFrame(tick)
+    }
+
+    const handleVisibility = () => {
+      if (document.hidden) {
+        if (usingFallback && fallbackStartedAt) {
+          fallbackElapsed = Math.min(BOOT_DURATION, (performance.now() - fallbackStartedAt) / 1000)
+          fallbackStartedAt = 0
+        }
+        stopLoops()
+      } else if (!disposed && !finishingRef.current) {
+        if (usingFallback) startFallbackLoop()
+        else startRenderLoop()
+      }
+    }
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') completeSequence(true)
+    }
+
+    document.addEventListener('visibilitychange', handleVisibility)
+    window.addEventListener('keydown', handleKeyDown)
+    window.TalonflameLoader = Object.freeze({
+      ready: () => completeSequence(true),
+      replay: () => onReplayRef.current?.(),
+      skip: () => completeSequence(true),
+    })
+
+    Promise.all([import('three'), import('../data/talonRig.json')])
+      .then(async ([threeMod, rigMod]) => {
+        if (disposed || !mountRef.current || finishingRef.current) return
+        const THREE = threeMod
+        const talonData = rigMod.default ?? rigMod
+
+        sceneController = await initTalonThreeScene({
+          THREE,
+          talonData,
+          mountEl: mountRef.current,
+          isDisposed: () => disposed || finishingRef.current,
+          onProgress: setProgressSafe,
+          onPhaseChange: setPhaseSafe,
+          onReadout: setReadoutSafe,
+          onHeatFx: ({ auraAlpha, lightBloom }) => {
+            if (heatRef.current) heatRef.current.style.opacity = String(auraAlpha * 0.78)
+            if (flashRef.current) flashRef.current.style.opacity = String(lightBloom * 0.82)
+            if (radarRef.current) {
+              radarRef.current.style.borderColor = `rgba(249, 157, 27, ${(0.06 + auraAlpha * 0.3).toFixed(2)})`
+              radarRef.current.style.transform = `translate(-50%, -50%) scale(${(1 + auraAlpha * 0.12).toFixed(3)})`
+            }
+          },
+          onContextLost: () => {
+            setFallback(true)
+            setStatus('RENDERER PAUSED // RECOVERING GRAPHICS')
+            setReadoutSafe('CSS BACKDROP ACTIVE · WAITING FOR GPU')
+          },
+          onContextRestored: () => {
+            setFallback(false)
+            setStatus('FLAME CHARGE // RESUMING FLIGHT')
+            startRenderLoop()
+          },
+          onComplete: () => completeSequence(false),
+        })
+
+        if (disposed) {
+          sceneController?.dispose()
+          return
+        }
+        if (sceneController) {
+          startRenderLoop()
+        }
+      })
+      .catch(() => {
+        if (!disposed && !finishingRef.current) {
+          startFallbackLoop('3D ENGINE UNAVAILABLE · CSS FALLBACK ACTIVE')
+        }
+      })
 
     return () => {
-      cancelAnimationFrame(rafId)
-      window.clearTimeout(igniteTimer)
-      window.clearTimeout(finishTimer)
-      window.removeEventListener('keydown', onKey)
+      disposed = true
+      skipRef.current = null
+      stopLoops()
+      window.clearTimeout(finishTimerRef.current)
+      document.removeEventListener('visibilitychange', handleVisibility)
+      window.removeEventListener('keydown', handleKeyDown)
+      sceneController?.dispose()
+      if (window.TalonflameLoader) {
+        delete window.TalonflameLoader
+      }
     }
-  }, [onDone])
+  }, [finishBoot])
 
   return (
     <div
       className={`talon-loader${fading ? ' fade-out' : ''}`}
       data-phase={phase}
-      role="status"
-      aria-live="polite"
-      aria-label="Initializing SOC portfolio interface"
+      data-fallback={fallback ? 'true' : undefined}
+      role="presentation"
+      aria-label="Initializing portfolio"
     >
-      <div className="talon-speed-lines" aria-hidden="true">
-        <span className="talon-speed-line" />
-        <span className="talon-speed-line" />
-        <span className="talon-speed-line" />
-      </div>
+      <div ref={radarRef} className="talon-radar" aria-hidden="true" />
+      <div ref={heatRef} className="talon-bg-heat" aria-hidden="true" />
+      <div ref={mountRef} className="talon-webgl" aria-hidden="true" />
+      <div ref={flashRef} className="talon-flash" aria-hidden="true" />
 
-      <div className="talon-stage">
-        <div className="talon-flight">
-          <div className="talon" role="img" aria-label="Talonflame flying animation">
-            <span className="talon-ember" />
-            <span className="talon-ember" />
-            <span className="talon-ember" />
-            <span className="talon-ember" />
-            <div className="talon-flame-aura" />
-            <div className="talon-flame-cone" />
-            <div className="talon-head">
-              <div className="talon-nape talon-nape-left" />
-              <div className="talon-nape talon-nape-right" />
-              <div className="talon-face">
-                <div className="talon-mask" />
-                <div className="talon-eye talon-eye-left" />
-                <div className="talon-eye talon-eye-right" />
-                <div className="talon-beak">
-                  <div className="talon-beak-lower" />
-                  <div className="talon-beak-upper" />
-                </div>
-              </div>
-            </div>
-            <div className="talon-body">
-              <div className="talon-tail">
-                <div className="talon-tail-f" />
-                <div className="talon-tail-f" />
-                <div className="talon-tail-f" />
-              </div>
-              <div className="talon-torso" />
-              <div className="talon-wing talon-wing-left" />
-              <div className="talon-wing talon-wing-right" />
-              <div className="talon-foot talon-foot-left" />
-              <div className="talon-foot talon-foot-right" />
-            </div>
-          </div>
+      <div className="talon-hud">
+        <div className="talon-status-row">
+          <span role="status" aria-live="polite">
+            {status}
+          </span>
+          <strong>{progress}%</strong>
         </div>
 
-        <div className="talon-hud">
-          <div className="talon-status-row">
-            <span>
-              {phase === 'ignite' ? 'IGNITION // FLAME CHARGE READY' : 'BOOT // SOC CONSOLE'}
-            </span>
-            <strong>{progress}%</strong>
-          </div>
-          <div className="talon-progress-track">
-            <div className="talon-progress-fill" style={{ width: `${progress}%` }} />
-          </div>
-          <button type="button" className="talon-skip" onClick={onDone}>
+        <div
+          className="talon-progress-track"
+          role="progressbar"
+          aria-label="Loading sequence"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={progress}
+        >
+          <div className="talon-progress-fill" style={{ width: `${progress}%` }} />
+        </div>
+
+        <div className="talon-hud-footer">
+          <span className="talon-rig-readout">{readout}</span>
+          <button
+            type="button"
+            className="talon-skip"
+            disabled={fading}
+            onClick={() => (skipRef.current ? skipRef.current() : finishBoot(true))}
+          >
             skip intro [esc]
           </button>
         </div>
@@ -120,7 +311,7 @@ function TalonStage({ onDone }) {
   )
 }
 
-export default function TalonLoader({ open, bootKey, onDone }) {
+export default function TalonLoader({ open, bootKey, onDone, onReplay }) {
   if (!open) return null
-  return <TalonStage key={bootKey} onDone={onDone} />
+  return <TalonStage key={bootKey} onDone={onDone} onReplay={onReplay} />
 }
