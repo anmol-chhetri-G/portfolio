@@ -105,12 +105,12 @@ function ShieldIcon({ phase }) {
 
 /**
  * 6-second automated/on-demand Blue Team bug spawn & systematic catch HUD.
- * Exposes `window.spawnSecurityActivity` for manual/programmatic invocation.
+ * Runs automatically once after Hero settles and can be replayed via Footer or
+ * `window.spawnSecurityActivity()`, without showing a floating trigger pill.
  */
 export default function ThreatIntercept({ ready, externalTriggerKey = 0 }) {
   const [phase, setPhase] = useState('idle')
   const [scenarioIdx, setScenarioIdx] = useState(0)
-  const [nearFooter, setNearFooter] = useState(false)
   const timersRef = useRef([])
   const autoRanRef = useRef(false)
   const runCountRef = useRef(0)
@@ -169,94 +169,68 @@ export default function ThreatIntercept({ ready, externalTriggerKey = 0 }) {
     }
   }, [launchSweep, clearTimers])
 
-  // Hide the bottom-left pill while the footer (which has its own button) is visible.
-  useEffect(() => {
-    const footer = document.querySelector('footer')
-    if (!footer) return
-    const observer = new IntersectionObserver(
-      ([entry]) => setNearFooter(entry.isIntersecting),
-      { threshold: 0.05 },
-    )
-    observer.observe(footer)
-    return () => observer.disconnect()
-  }, [])
+  if (phase === 'idle') return null
 
-  const active = phase !== 'idle'
   const meta = PHASE_META[phase]
   const scenario = SCENARIOS[scenarioIdx]
 
   return (
     <>
-      <button
-        type="button"
-        className={`sweep-trigger${active ? ' is-active' : ''}${nearFooter ? ' is-hidden' : ''}`}
-        data-phase={phase}
-        onClick={launchSweep}
-        aria-label={active ? `Threat sweep active: ${phase}` : 'Spawn anomaly and run 6s SOC security sweep'}
-      >
-        <span className="sweep-trigger-dot" aria-hidden="true" />
-        <span>{active ? `SOC: ${phase.toUpperCase()}` : 'Run SOC Sweep'}</span>
-      </button>
-
-      {active && (
-        <>
-          <div className="sweep-stage" data-phase={phase} aria-hidden="true">
-            <div className="sweep-actor">
-              <div className="sweep-ping" />
-              <div className="sweep-crosshair" />
-              <div className="sweep-brackets">
-                <span />
-                <span />
-                <span />
-                <span />
-              </div>
-              <div className="sweep-bug">
-                <BugGlyph />
-              </div>
-              <span className="sweep-actor-tag">
-                {phase === 'contain' || phase === 'secure' || phase === 'exiting'
-                  ? 'CAUGHT · ISOLATED'
-                  : scenario.tag}
-              </span>
-            </div>
+      <div className="sweep-stage" data-phase={phase} aria-hidden="true">
+        <div className="sweep-actor">
+          <div className="sweep-ping" />
+          <div className="sweep-crosshair" />
+          <div className="sweep-brackets">
+            <span />
+            <span />
+            <span />
+            <span />
           </div>
+          <div className="sweep-bug">
+            <BugGlyph />
+          </div>
+          <span className="sweep-actor-tag">
+            {phase === 'contain' || phase === 'secure' || phase === 'exiting'
+              ? 'CAUGHT · ISOLATED'
+              : scenario.tag}
+          </span>
+        </div>
+      </div>
 
-          <aside
-            className="sweep-hud"
-            data-phase={phase}
-            role="status"
-            aria-live="polite"
-            aria-label="SOC live threat intercept status"
-          >
-            <div className="sweep-hud-top">
-              <span className="sweep-hud-badge">
-                <ShieldIcon phase={phase} />
-                <span>{meta.headline}</span>
+      <aside
+        className="sweep-hud"
+        data-phase={phase}
+        role="status"
+        aria-live="polite"
+        aria-label="SOC live threat intercept status"
+      >
+        <div className="sweep-hud-top">
+          <span className="sweep-hud-badge">
+            <ShieldIcon phase={phase} />
+            <span>{meta.headline}</span>
+          </span>
+          <span className="sweep-hud-sig">{scenario.id}</span>
+        </div>
+
+        <div className="sweep-hud-detail">{meta.getDetail(scenario)}</div>
+
+        <div className="sweep-steps" aria-hidden="true">
+          {STEPS.map((label, idx) => {
+            const state =
+              idx < meta.doneCount ? 'done' : idx === meta.activeStep ? 'active' : 'wait'
+            return (
+              <span key={label} className={`sweep-step is-${state}`}>
+                <span>{idx < meta.doneCount ? '✓' : `0${idx + 1}`}</span>
+                <span>{label}</span>
               </span>
-              <span className="sweep-hud-sig">{scenario.id}</span>
-            </div>
+            )
+          })}
+        </div>
 
-            <div className="sweep-hud-detail">{meta.getDetail(scenario)}</div>
-
-            <div className="sweep-steps" aria-hidden="true">
-              {STEPS.map((label, idx) => {
-                const state =
-                  idx < meta.doneCount ? 'done' : idx === meta.activeStep ? 'active' : 'wait'
-                return (
-                  <span key={label} className={`sweep-step is-${state}`}>
-                    <span>{idx < meta.doneCount ? '✓' : `0${idx + 1}`}</span>
-                    <span>{label}</span>
-                  </span>
-                )
-              })}
-            </div>
-
-            <div className="sweep-bar">
-              <div className="sweep-bar-fill" style={{ width: `${meta.progress}%` }} />
-            </div>
-          </aside>
-        </>
-      )}
+        <div className="sweep-bar">
+          <div className="sweep-bar-fill" style={{ width: `${meta.progress}%` }} />
+        </div>
+      </aside>
     </>
   )
 }

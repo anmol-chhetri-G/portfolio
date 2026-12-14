@@ -224,10 +224,16 @@ try {
     content.tinkering.join(' | '),
   )
 
-  // Return cleanly to top before testing Hero-pinned 6s SOC bug-catch sweep.
+  // Return to top, confirm floating sweep pill is hidden, and trigger the 6s SOC sweep via API.
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
-  const hasGlobalFn = await page.evaluate(() => typeof window.spawnSecurityActivity === 'function')
-  await page.click('.sweep-trigger')
+  const sweepPrereqs = await page.evaluate(() => ({
+    hasGlobalFn: typeof window.spawnSecurityActivity === 'function',
+    floatingTriggerCount: document.querySelectorAll('.sweep-trigger').length,
+    footerSweepBtn: [...document.querySelectorAll('footer button')].some((b) =>
+      b.textContent?.includes('run threat sweep'),
+    ),
+  }))
+  await page.evaluate(() => window.spawnSecurityActivity())
   await page.waitForSelector('.sweep-hud[data-phase="spawn"]', { timeout: 1500 })
   const spawnedBug = await page.evaluate(() => Boolean(document.querySelector('.sweep-bug-svg')))
   await page.waitForSelector('.sweep-hud[data-phase="alert"]', { timeout: 2000 })
@@ -257,8 +263,10 @@ try {
   )
   await page.waitForSelector('.sweep-hud', { state: 'detached', timeout: 3000 })
   check(
-    '6s SOC sweep roams dynamically (off avatar), reports IP cleanly, and confirms SYSTEM SECURE',
-    hasGlobalFn &&
+    '6s SOC sweep hides floating pill, catches bug off avatar, reports IP, and confirms SYSTEM SECURE',
+    sweepPrereqs.hasGlobalFn &&
+      sweepPrereqs.floatingTriggerCount === 0 &&
+      sweepPrereqs.footerSweepBtn &&
       spawnedBug &&
       alertGeometry.hasIp &&
       !alertGeometry.hasEmDash &&

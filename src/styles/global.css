@@ -1790,7 +1790,6 @@ footer {
   .status-dot::after,
   .timeline-node.current::after,
   .fui-ring,
-  .sweep-trigger-dot::after,
   .sweep-actor,
   .sweep-bug,
   .sweep-ping,
@@ -1910,66 +1909,6 @@ footer {
 /* ============================================================
    6-Second SOC Threat Intercept & Bug Catch HUD
    ============================================================ */
-.sweep-trigger {
-  position: fixed;
-  left: 20px;
-  bottom: 20px;
-  z-index: 65;
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 8px 13px;
-  border-radius: 999px;
-  background: color-mix(in srgb, var(--panel) 88%, transparent);
-  backdrop-filter: blur(12px);
-  border: 1px solid var(--border);
-  color: var(--text);
-  font-family: var(--mono);
-  font-size: 11.5px;
-  cursor: pointer;
-  box-shadow: 0 10px 26px -10px rgba(8, 22, 34, 0.35);
-  transition: border-color 0.2s ease, transform 0.2s ease, color 0.2s ease, opacity 0.2s ease;
-}
-
-.sweep-trigger.is-hidden {
-  opacity: 0;
-  pointer-events: none;
-  transform: translateY(8px);
-}
-
-.sweep-trigger:hover {
-  border-color: var(--accent);
-  color: var(--accent-text);
-  transform: translateY(-2px);
-}
-
-.sweep-trigger-dot {
-  position: relative;
-  flex-shrink: 0;
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: var(--ok);
-}
-
-.sweep-trigger-dot::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  border-radius: 50%;
-  background: inherit;
-  animation: radarPulse 2.4s infinite;
-}
-
-.sweep-trigger[data-phase='alert'] .sweep-trigger-dot,
-.sweep-trigger[data-phase='spawn'] .sweep-trigger-dot {
-  background: var(--alert);
-}
-
-.sweep-trigger[data-phase='contain'] .sweep-trigger-dot {
-  background: var(--accent);
-}
-
 .sweep-stage {
   position: fixed;
   inset: 0;
@@ -2269,11 +2208,6 @@ footer {
     left: auto;
     right: 0;
     transform: none;
-  }
-
-  .sweep-trigger {
-    left: 14px;
-    bottom: 14px;
   }
 
   .sweep-hud {
