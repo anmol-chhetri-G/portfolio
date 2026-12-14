@@ -8,7 +8,7 @@ export const profile = {
   firstName: 'Anmol Singh',
   lastName: 'Chhetri',
   eyebrow: "Hello, I'm",
-  badge: 'open to SOC roles · Blue Team Defense',
+  badge: 'Open to SOC & Blue Team Roles · Kathmandu',
   role: 'Security Analyst · Blue Team Operations & Threat Detection',
   location: 'Kirtipur, Kathmandu, Nepal',
   email: 'anmolsinghchetri34@gmail.com',
@@ -18,7 +18,8 @@ export const profile = {
   currently: {
     label: 'Current Focus',
     line1: 'Blue Team & SOC Operations',
-    line2: 'Cybanext Alumni · Splunk · Elastic · Wazuh',
+    subline: 'Ex-Cybanext · Aug – Nov 2026',
+    tools: ['Splunk', 'Elastic', 'Wazuh'],
   },
   metrics: [
     { value: '<10ms', label: 'packet detection' },
@@ -26,7 +27,7 @@ export const profile = {
     { value: '3', label: 'SIEM platforms' },
   ],
   summary:
-    'I focus on Blue Team operations — real-time incident analysis, alert triage, and detection rule engineering across Splunk, Elastic, and Wazuh, backed by wire-speed telemetry tools in Python, Rust, C, and Bash.',
+    'Incident triage, SIEM detection engineering, and low-level telemetry tools built in Python, Rust, C, and Bash.',
   aboutExtra:
     'Currently pursuing a BSc (Hons) in Ethical Hacking and Cybersecurity at Softwarica College in partnership with Coventry University. Every system I build serves a defensive goal: sub-10ms packet inspection, false-positive suppression, and host-level telemetry visibility so defenders catch real intrusions before impact.',
   methodology: [

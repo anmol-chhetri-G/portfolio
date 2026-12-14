@@ -2,12 +2,29 @@ import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
 const LINKS = [
-  { id: 'about', num: '01', to: '/#about', label: 'about' },
-  { id: 'experience', num: '02', to: '/#experience', label: 'experience' },
-  { id: 'work', num: '03', to: '/#work', label: 'work' },
-  { id: 'skills', num: '04', to: '/#skills', label: 'skills' },
-  { id: 'contact', num: '05', to: '/#contact', label: 'contact' },
+  { id: 'about', to: '/#about', label: 'About' },
+  { id: 'experience', to: '/#experience', label: 'Experience' },
+  { id: 'work', to: '/#work', label: 'Work' },
+  { id: 'skills', to: '/#skills', label: 'Skills' },
+  { id: 'contact', to: '/#contact', label: 'Contact' },
 ]
+
+function SunIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <circle cx="12" cy="12" r="4" />
+      <path strokeLinecap="round" d="M12 2v2m0 16v2M4.93 4.93l1.41 1.41m11.32 11.32l1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41m11.32-11.32l1.41-1.41" />
+    </svg>
+  )
+}
+
+function MoonIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+    </svg>
+  )
+}
 
 export default function Nav({ theme, onToggleTheme }) {
   const { pathname } = useLocation()
@@ -51,59 +68,61 @@ export default function Nav({ theme, onToggleTheme }) {
   const isLight = theme === 'light'
 
   return (
-    <header className="nav">
-      <nav className="nav-inner" aria-label="Primary">
-        <Link to="/#top" className="nav-logo" onClick={() => setDrawerPath(null)}>
-          <span className="nav-mark" aria-hidden="true">
-            ASC
-          </span>
-          <span>
-            ~/anmol<span className="prompt-sig">$</span>
-          </span>
-        </Link>
+    <header className="nav-wrap">
+      <nav className="nav" aria-label="Primary">
+        <div className="nav-inner">
+          <Link to="/#top" className="nav-logo" onClick={() => setDrawerPath(null)}>
+            <span className="nav-mark" aria-hidden="true">
+              ASC
+            </span>
+            <span className="nav-brand-text">Anmol</span>
+          </Link>
 
-        <div className="nav-links">
-          {LINKS.map((link) => (
-            <Link
-              key={link.to}
-              to={link.to}
-              className={`nav-link${activeId === link.id ? ' active' : ''}`}
+          <div className="nav-links">
+            {LINKS.map((link) => (
+              <Link
+                key={link.to}
+                to={link.to}
+                className={`nav-link${activeId === link.id ? ' active' : ''}`}
+              >
+                {link.label}
+              </Link>
+            ))}
+          </div>
+
+          <div className="nav-actions">
+            <button
+              type="button"
+              className="theme-toggle"
+              onClick={onToggleTheme}
+              aria-label={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
+              aria-pressed={!isLight}
+              title={isLight ? 'Switch to Midnight Tyrian (Dark)' : 'Switch to Tyrian Light'}
             >
-              <span className="nav-link-num">{link.num}</span>
-              {link.label}
+              {isLight ? <MoonIcon /> : <SunIcon />}
+            </button>
+
+            <Link to="/#contact" className="nav-cta">
+              Contact
             </Link>
-          ))}
-        </div>
 
-        <div className="nav-actions">
-          <button
-            type="button"
-            className="theme-toggle"
-            onClick={onToggleTheme}
-            aria-label={isLight ? 'Switch to dark theme' : 'Switch to light theme'}
-            aria-pressed={!isLight}
-          >
-            <span className="theme-toggle-dot" aria-hidden="true" />
-            <span>{isLight ? 'Light' : 'Night'}</span>
-          </button>
-
-          <button
-            type="button"
-            className="nav-burger"
-            aria-label="Toggle navigation menu"
-            aria-expanded={drawerOpen}
-            aria-controls="mobile-nav-drawer"
-            onClick={() => setDrawerPath((prev) => (prev === pathname ? null : pathname))}
-          >
-            {drawerOpen ? 'close' : 'menu'}
-          </button>
+            <button
+              type="button"
+              className="nav-burger"
+              aria-label="Toggle navigation menu"
+              aria-expanded={drawerOpen}
+              aria-controls="mobile-nav-drawer"
+              onClick={() => setDrawerPath((prev) => (prev === pathname ? null : pathname))}
+            >
+              {drawerOpen ? 'Close' : 'Menu'}
+            </button>
+          </div>
         </div>
       </nav>
 
       <div id="mobile-nav-drawer" className={`nav-drawer${drawerOpen ? ' open' : ''}`}>
         {LINKS.map((link) => (
           <Link key={link.to} to={link.to} onClick={() => setDrawerPath(null)}>
-            <span className="nav-link-num">{link.num} · </span>
             {link.label}
           </Link>
         ))}

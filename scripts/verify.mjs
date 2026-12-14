@@ -108,6 +108,22 @@ try {
     shape.projects.join(' | '),
   )
 
+  const dossierTools = await page.evaluate(() =>
+    [...document.querySelectorAll('.dossier-pill')].map((el) => el.textContent),
+  )
+  check(
+    'portrait footer displays SIEM pills cleanly',
+    dossierTools.join('|') === 'Splunk|Elastic|Wazuh',
+    dossierTools.join(' · '),
+  )
+
+  await page.click('.hint-flip-btn')
+  const flippedByButton = await page.evaluate(() =>
+    document.querySelector('.avatar-flip-btn')?.classList.contains('flipped'),
+  )
+  check('flip button toggles character portrait on tap/click', Boolean(flippedByButton))
+  await page.click('.hint-flip-btn')
+
   // Verify Snapchat-style hover flip + sticky hold after mouseleave.
   await page.hover('.avatar-flip-btn')
   const flippedOnHover = await page.evaluate(() =>
