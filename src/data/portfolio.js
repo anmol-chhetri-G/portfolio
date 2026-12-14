@@ -1,3 +1,4 @@
+import coreCertImg from '../assets/certs/core.jpg'
 import mcbtaCertImg from '../assets/certs/mcbta.jpg'
 import socL1CertImg from '../assets/certs/soc-l1.jpg'
 
@@ -120,8 +121,9 @@ export const profile = {
       code: 'CORE',
       name: 'Certified Cybersecurity Foundations',
       issuer: 'Hackviser',
-      date: '2026 · Verified',
+      date: 'Aug 2026 · Verified',
       credentialId: 'HV-CORE-FVU4PC3K',
+      image: coreCertImg,
       theme: 'emerald-dark',
       url: 'https://hackviser.com/verify?id=HV-CORE-FVU4PC3K',
     },

@@ -740,35 +740,27 @@ h2 {
   transition: filter 0.3s ease;
 }
 
-.fui-ring--outermost {
-  animation: ringOrbitReverse 32s linear infinite;
-}
-
 .hud-ring-outer {
-  animation: ringOrbit 22s linear infinite;
+  animation: ringOrbit 28s linear infinite;
 }
 
 .hud-ring-inner {
-  animation: ringOrbitReverse 14s linear infinite;
-}
-
-.fui-ring--cal {
-  animation: ringOrbit 19s linear infinite;
+  animation: ringOrbitReverse 16s linear infinite;
 }
 
 .fui-ring--bezel {
-  animation: ringOrbitReverse 28s linear infinite;
+  animation: ringOrbit 36s linear infinite;
 }
 
 .avatar-flip-btn.flipped .fui-ring {
-  filter: drop-shadow(0 0 8px rgba(249, 157, 27, 0.38));
+  filter: drop-shadow(0 0 8px rgba(249, 157, 27, 0.36));
 }
 
 .avatar-flip-scene {
   position: relative;
   z-index: 1;
-  width: 196px;
-  height: 196px;
+  width: 190px;
+  height: 190px;
   border-radius: 50%;
   perspective: 1200px;
 }

@@ -6,8 +6,8 @@ import { profile } from '../data/portfolio'
 const HOLD_AFTER_LEAVE_MS = 3200
 
 /**
- * Multi-ring Futuristic UI (FUI) rotating HUD + Snapchat-style 3D flip portrait:
- * 5 concentric counter-rotating SVG rings around the zoomed real photo;
+ * Clean Iron Man-inspired target-scope reticle + Snapchat-style 3D flip portrait:
+ * 3 spaced concentric scope rings with cardinal target ticks around the portrait;
  * hovering/tapping flips to the animated character and holds ~3.2s on leave.
  */
 export default function AvatarFlip() {
@@ -71,34 +71,7 @@ export default function AvatarFlip() {
           aria-pressed={flipped}
           aria-label={`Portrait of ${profile.name} — hover or tap to flip between photo and animated character`}
         >
-          {/* Ring 1: Outermost micro-tick scale + outer orbital sweep arcs */}
-          <svg
-            className="fui-ring fui-ring--outermost"
-            viewBox="0 0 320 320"
-            fill="none"
-            aria-hidden="true"
-          >
-            <circle
-              cx="160"
-              cy="160"
-              r="155"
-              stroke="var(--fui-ink)"
-              strokeOpacity="0.45"
-              strokeWidth="2.5"
-              strokeDasharray="1.4 4.6"
-            />
-            <circle
-              cx="160"
-              cy="160"
-              r="150"
-              stroke="var(--fui-ink)"
-              strokeOpacity="0.85"
-              strokeWidth="2"
-              strokeDasharray="82 154 58 175"
-            />
-          </svg>
-
-          {/* Ring 2: Structural ring + heavy accent arcs + cardinal notches */}
+          {/* Outer scope: sparse precision ring + 4 cardinal brackets */}
           <svg
             className="hud-ring-outer fui-ring"
             viewBox="0 0 320 320"
@@ -108,111 +81,66 @@ export default function AvatarFlip() {
             <circle
               cx="160"
               cy="160"
-              r="143"
+              r="150"
               stroke="var(--fui-ink)"
-              strokeOpacity="0.45"
-              strokeWidth="1.2"
+              strokeOpacity="0.22"
+              strokeWidth="1"
             />
             <circle
               cx="160"
               cy="160"
-              r="143"
-              stroke="var(--accent)"
-              strokeWidth="3.2"
-              strokeDasharray="96 130 62 160"
-            />
-            <path
-              d="M160 11 V23 M160 297 V309 M11 160 H23 M297 160 H309"
+              r="150"
               stroke="var(--fui-ink)"
+              strokeOpacity="0.6"
               strokeWidth="2"
+              strokeDasharray="42 194"
+              strokeDashoffset="21"
+            />
+            <circle
+              cx="160"
+              cy="160"
+              r="142"
+              stroke="var(--fui-ink)"
+              strokeOpacity="0.32"
+              strokeWidth="3"
+              strokeDasharray="1.2 14.5"
             />
           </svg>
 
-          {/* Ring 3: Heavy FUI sector gauge + segmented telemetry blocks + micro ruler */}
+          {/* Mid target reticle: sweeping amber scope arcs + inward directional pointers */}
           <svg
             className="hud-ring-inner fui-ring"
             viewBox="0 0 320 320"
             fill="none"
             aria-hidden="true"
           >
-            {/* Thick solid curved sector bars */}
             <circle
               cx="160"
               cy="160"
-              r="133"
-              stroke="var(--fui-ink)"
-              strokeWidth="8"
-              strokeDasharray="128 290 128 290"
-            />
-            {/* Segmented equalizer blocks */}
-            <circle
-              cx="160"
-              cy="160"
-              r="133"
+              r="131"
               stroke="var(--accent)"
-              strokeOpacity="0.72"
-              strokeWidth="8"
-              strokeDasharray="6 6"
-              strokeDashoffset="-142"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+              strokeDasharray="86 120 44 162"
             />
-            {/* Fine dense telemetry tick band */}
             <circle
               cx="160"
               cy="160"
-              r="133"
+              r="131"
               stroke="var(--accent-2)"
-              strokeOpacity="0.75"
-              strokeWidth="5"
-              strokeDasharray="1.8 3.4"
-              strokeDashoffset="148"
+              strokeOpacity="0.65"
+              strokeWidth="1.2"
+              strokeDasharray="28 178"
+              strokeDashoffset="98"
             />
+            {/* 4 inward target-scope chevrons */}
+            <polygon points="160,26 155,18 165,18" fill="var(--accent)" />
+            <polygon points="160,294 155,302 165,302" fill="var(--accent)" />
+            <polygon points="26,160 18,155 18,165" fill="var(--accent-2)" />
+            <polygon points="294,160 302,155 302,165" fill="var(--accent-2)" />
           </svg>
 
-          {/* Ring 4: Calibration scale + 4 orbital reticle target nodes */}
-          <svg
-            className="fui-ring fui-ring--cal"
-            viewBox="0 0 320 320"
-            fill="none"
-            aria-hidden="true"
-          >
-            <circle
-              cx="160"
-              cy="160"
-              r="122"
-              stroke="var(--fui-ink)"
-              strokeOpacity="0.38"
-              strokeWidth="1"
-            />
-            <circle
-              cx="160"
-              cy="160"
-              r="122"
-              stroke="var(--fui-ink)"
-              strokeOpacity="0.7"
-              strokeWidth="4"
-              strokeDasharray="1.3 8.2"
-            />
-            {/* 4 orbital target lock nodes at 45°, 135°, 225°, 315° */}
-            <g stroke="var(--accent)" strokeWidth="1.4">
-              <line x1="246" y1="74" x2="237" y2="83" />
-              <circle cx="246" cy="74" r="4" fill="var(--bg)" />
-              <circle cx="246" cy="74" r="1.4" fill="var(--accent)" stroke="none" />
-
-              <line x1="246" y1="246" x2="237" y2="237" />
-              <circle cx="246" cy="246" r="4" fill="var(--bg)" />
-              <circle cx="246" cy="246" r="1.4" fill="var(--accent)" stroke="none" />
-
-              <line x1="74" y1="246" x2="83" y2="237" />
-              <circle cx="74" cy="246" r="4" fill="var(--bg)" />
-              <circle cx="74" cy="246" r="1.4" fill="var(--accent)" stroke="none" />
-
-              <line x1="74" y1="74" x2="83" y2="83" />
-              <circle cx="74" cy="74" r="4" fill="var(--bg)" />
-              <circle cx="74" cy="74" r="1.4" fill="var(--accent)" stroke="none" />
-            </g>
-          </svg>
-
-          {/* Ring 5: Innermost portrait lock bezel + reticle notches */}
+          {/* Inner calibration track: clean fine hairline + cardinal scope dashes */}
           <svg
             className="fui-ring fui-ring--bezel"
             viewBox="0 0 320 320"
@@ -222,16 +150,16 @@ export default function AvatarFlip() {
             <circle
               cx="160"
               cy="160"
-              r="114"
-              stroke="var(--accent-2)"
-              strokeOpacity="0.6"
-              strokeWidth="1.2"
-              strokeDasharray="48 16 14 22"
+              r="116"
+              stroke="var(--fui-ink)"
+              strokeOpacity="0.28"
+              strokeWidth="1"
+              strokeDasharray="24 14 8 14"
             />
             <path
-              d="M160 42 V50 M160 270 V278 M42 160 H50 M270 160 H278"
+              d="M160 36 V48 M160 272 V284 M36 160 H48 M272 160 H284"
               stroke="var(--accent)"
-              strokeWidth="2"
+              strokeWidth="1.8"
             />
           </svg>
 

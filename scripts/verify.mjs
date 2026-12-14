@@ -209,7 +209,7 @@ try {
   check(
     'cert showcase renders real cert images + plaques and links all three verified credentials',
     content.certVisuals === 6 &&
-      content.certRealCount === 2 &&
+      content.certRealCount === 3 &&
       content.certLinks.some((h) => h.includes('hackviser.com/verify')) &&
       content.certLinks.some((h) => h.includes('labs.cyberwarfare.live/credential')) &&
       content.certLinks.some((h) => h.includes('infoseclabs.io/verify')),
