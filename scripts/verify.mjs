@@ -226,7 +226,6 @@ try {
     const badge = document.querySelector('.sweep-hud-badge')?.textContent ?? ''
     const actor = document.querySelector('.sweep-actor')?.getBoundingClientRect()
     const avatar = document.querySelector('.hero-avatar-frame')?.getBoundingClientRect()
-    const stagePinned = document.querySelector('.sweep-stage')?.classList.contains('is-hero-pinned')
     const overlapsAvatar = Boolean(
       actor &&
         avatar &&
@@ -238,7 +237,6 @@ try {
     return {
       hasIp: detail.includes('IP '),
       hasEmDash: detail.includes('—') || badge.includes('—'),
-      stagePinned,
       overlapsAvatar,
     }
   })
@@ -249,10 +247,9 @@ try {
   )
   await page.waitForSelector('.sweep-hud', { state: 'detached', timeout: 3000 })
   check(
-    '6s SOC sweep pins bug to card corner (off avatar), reports IP cleanly, and confirms SYSTEM SECURE',
+    '6s SOC sweep roams dynamically (off avatar), reports IP cleanly, and confirms SYSTEM SECURE',
     hasGlobalFn &&
       spawnedBug &&
-      alertGeometry.stagePinned &&
       alertGeometry.hasIp &&
       !alertGeometry.hasEmDash &&
       !alertGeometry.overlapsAvatar &&

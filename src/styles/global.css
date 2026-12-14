@@ -1978,19 +1978,17 @@ footer {
   overflow: hidden;
 }
 
-.sweep-stage.is-hero-pinned {
-  position: absolute;
-}
-
 .sweep-actor {
   position: absolute;
-  right: 44px;
-  top: 120px;
-  width: 76px;
-  height: 76px;
+  left: 82%;
+  top: 24%;
+  width: 96px;
+  height: 96px;
+  margin-left: -48px;
+  margin-top: -48px;
   display: grid;
   place-items: center;
-  animation: bugSkitter 2s cubic-bezier(0.25, 0.8, 0.3, 1) forwards;
+  animation: bugSkitter 2.2s cubic-bezier(0.25, 0.8, 0.3, 1) forwards;
 }
 
 .sweep-stage[data-phase='contain'] .sweep-actor,
@@ -2007,8 +2005,8 @@ footer {
 }
 
 .sweep-bug {
-  width: 40px;
-  height: 40px;
+  width: 48px;
+  height: 48px;
   transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease;
   animation: bugWiggle 0.18s linear infinite alternate;
 }
@@ -2027,8 +2025,8 @@ footer {
 
 .sweep-ping {
   position: absolute;
-  width: 48px;
-  height: 48px;
+  width: 56px;
+  height: 56px;
   border-radius: 50%;
   border: 1.5px solid var(--alert);
   opacity: 0;
@@ -2041,12 +2039,12 @@ footer {
 
 .sweep-crosshair {
   position: absolute;
-  width: 66px;
-  height: 66px;
+  width: 78px;
+  height: 78px;
   border-radius: 50%;
   border: 1.5px dashed var(--accent);
   opacity: 0;
-  transform: scale(1.65);
+  transform: scale(1.7);
   transition: opacity 0.25s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -2059,8 +2057,8 @@ footer {
 
 .sweep-brackets {
   position: absolute;
-  width: 58px;
-  height: 58px;
+  width: 68px;
+  height: 68px;
   opacity: 0;
   transform: scale(1.45);
   transition: opacity 0.25s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
@@ -2096,7 +2094,8 @@ footer {
 .sweep-actor-tag {
   position: absolute;
   top: 100%;
-  right: 0;
+  left: 50%;
+  transform: translateX(-50%);
   margin-top: 4px;
   white-space: nowrap;
   padding: 3px 8px;
@@ -2115,10 +2114,10 @@ footer {
 }
 
 @keyframes bugSkitter {
-  0% { transform: translate(-18px, 16px) rotate(-14deg); }
-  45% { transform: translate(6px, -6px) rotate(14deg); }
-  80% { transform: translate(-4px, 4px) rotate(-6deg); }
-  100% { transform: translate(0, 0) rotate(0deg); }
+  0% { left: 86%; top: 16%; transform: rotate(-18deg); }
+  38% { left: 56%; top: 30%; transform: rotate(22deg); }
+  75% { left: 84%; top: 44%; transform: rotate(-10deg); }
+  100% { left: 82%; top: 24%; transform: rotate(0deg); }
 }
 
 @keyframes bugWiggle {
@@ -2266,9 +2265,10 @@ footer {
     right: 14px;
   }
 
-  .sweep-actor {
-    right: 18px;
-    top: 86px;
+  .sweep-actor-tag {
+    left: auto;
+    right: 0;
+    transform: none;
   }
 
   .sweep-trigger {

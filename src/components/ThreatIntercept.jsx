@@ -69,24 +69,6 @@ const TIMINGS = {
   doneMs: 6000,
 }
 
-function measureHeroCornerAnchor() {
-  const stageEl = document.querySelector('.dossier-stage')
-  const appEl = document.querySelector('.app')
-  if (!stageEl || !appEl) return null
-
-  const rect = stageEl.getBoundingClientRect()
-  if (rect.width < 120 || rect.bottom < 180 || rect.top > window.innerHeight - 80) {
-    return null
-  }
-
-  const appRect = appEl.getBoundingClientRect()
-  return {
-    mode: 'hero',
-    left: Math.round(rect.right - 84 - appRect.left),
-    top: Math.round(rect.top - appRect.top + 10),
-  }
-}
-
 function BugGlyph() {
   return (
     <svg className="sweep-bug-svg" viewBox="0 0 48 48" fill="none" aria-hidden="true">
@@ -122,14 +104,12 @@ function ShieldIcon({ phase }) {
 }
 
 /**
- * 6-second automated/on-demand Blue Team IP anomaly spawn & catch HUD.
- * Anchors the bug in the right corner of the Hero card (static on scroll)
- * when visible, or top-right viewport fallback when scrolled elsewhere.
+ * 6-second automated/on-demand Blue Team bug spawn & systematic catch HUD.
+ * Exposes `window.spawnSecurityActivity` for manual/programmatic invocation.
  */
 export default function ThreatIntercept({ ready, externalTriggerKey = 0 }) {
   const [phase, setPhase] = useState('idle')
   const [scenarioIdx, setScenarioIdx] = useState(0)
-  const [anchor, setAnchor] = useState(null)
   const [nearFooter, setNearFooter] = useState(false)
   const timersRef = useRef([])
   const autoRanRef = useRef(false)
@@ -146,7 +126,6 @@ export default function ThreatIntercept({ ready, externalTriggerKey = 0 }) {
     clearTimers()
     setScenarioIdx(runCountRef.current % SCENARIOS.length)
     runCountRef.current += 1
-    setAnchor(measureHeroCornerAnchor())
     setPhase('spawn')
 
     timersRef.current = [
@@ -205,7 +184,6 @@ export default function ThreatIntercept({ ready, externalTriggerKey = 0 }) {
   const active = phase !== 'idle'
   const meta = PHASE_META[phase]
   const scenario = SCENARIOS[scenarioIdx]
-  const isHeroPinned = anchor?.mode === 'hero'
 
   return (
     <>
@@ -222,19 +200,8 @@ export default function ThreatIntercept({ ready, externalTriggerKey = 0 }) {
 
       {active && (
         <>
-          <div
-            className={`sweep-stage${isHeroPinned ? ' is-hero-pinned' : ''}`}
-            data-phase={phase}
-            aria-hidden="true"
-          >
-            <div
-              className="sweep-actor"
-              style={
-                isHeroPinned
-                  ? { left: `${anchor.left}px`, top: `${anchor.top}px`, right: 'auto' }
-                  : undefined
-              }
-            >
+          <div className="sweep-stage" data-phase={phase} aria-hidden="true">
+            <div className="sweep-actor">
               <div className="sweep-ping" />
               <div className="sweep-crosshair" />
               <div className="sweep-brackets">
@@ -248,7 +215,7 @@ export default function ThreatIntercept({ ready, externalTriggerKey = 0 }) {
               </div>
               <span className="sweep-actor-tag">
                 {phase === 'contain' || phase === 'secure' || phase === 'exiting'
-                  ? 'CONTAINED · SAFE'
+                  ? 'CAUGHT · ISOLATED'
                   : scenario.tag}
               </span>
             </div>
