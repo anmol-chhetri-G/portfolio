@@ -455,9 +455,10 @@ h2 {
    ============================================================ */
 .hero {
   position: relative;
+  min-height: calc(100vh - 78px);
   display: flex;
   align-items: center;
-  padding: 44px 0 64px;
+  padding: 40px 0 64px;
   overflow: hidden;
 }
 
@@ -491,8 +492,7 @@ h2 {
 }
 
 .hero-grid > *,
-.about-grid > *,
-.method-grid > *,
+.about-split > *,
 .projects-grid > *,
 .contact-banner > *,
 .case-grid > * {
@@ -936,89 +936,68 @@ h2 {
 }
 
 /* ============================================================
-   About & Dual-Perspective Cards
+   About — Full-Viewport Editorial Photo + Simple Bio Split
    ============================================================ */
-.about-grid {
-  display: grid;
-  grid-template-columns: 1.2fr 1fr;
-  gap: 44px;
-  margin-bottom: 40px;
-}
-
-.about-grid p {
-  color: var(--muted);
-  line-height: 1.8;
-}
-
-.about-grid p + p {
-  margin-top: 14px;
-}
-
-.meta {
-  font-family: var(--mono);
-  font-size: 13px;
-  border-left: 2px solid var(--accent);
-  padding-left: 20px;
+.about-section {
+  min-height: 100vh;
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-}
-
-.meta div span {
-  color: var(--muted);
-  display: block;
-  font-size: 11px;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  margin-bottom: 4px;
-}
-
-.method-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 20px;
-}
-
-.method-card {
-  padding: 26px;
-}
-
-.method-top {
-  display: flex;
-  justify-content: space-between;
   align-items: center;
-  margin-bottom: 16px;
+  padding: 80px 0;
 }
 
-.method-badge {
-  font-family: var(--mono);
-  font-size: 11px;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent-text);
-  border: 1px solid var(--border);
+.about-split {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 0.92fr 1.08fr;
+  gap: 64px;
+  align-items: center;
 }
 
-.method-num {
-  font-family: var(--mono);
-  font-size: 22px;
-  color: var(--accent-text);
-  opacity: 0.6;
+.about-photo-box {
+  border-radius: 18px;
+  overflow: hidden;
+  aspect-ratio: 4 / 4.4;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
 }
 
-.method-card h3 {
-  font-size: 20px;
-  margin-bottom: 10px;
+.about-photo-box img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 25%;
+  display: block;
 }
 
-.method-card p {
+.about-copy h2 {
+  font-size: clamp(2.1rem, 4vw, 3.25rem);
+  line-height: 1.06;
+  margin-bottom: 18px;
+}
+
+.about-lede {
   color: var(--muted);
-  font-size: 14.5px;
-  line-height: 1.7;
-  margin-bottom: 16px;
+  font-size: 17px;
+  line-height: 1.75;
+  max-width: 44ch;
+}
+
+.about-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 26px;
+}
+
+.about-chip {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 7px 14px;
 }
 
 /* ============================================================
@@ -1366,14 +1345,29 @@ h2 {
   background: #eae2cf;
 }
 
+.cert-real-frame,
 .cert-plaque {
   aspect-ratio: 16 / 10;
   border-radius: 4px;
   overflow: hidden;
-  display: grid;
-  grid-template-columns: 32% 68%;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
   border: 1px solid rgba(255, 255, 255, 0.14);
+}
+
+.cert-real-frame {
+  background: #0b0f18;
+}
+
+.cert-real-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+
+.cert-plaque {
+  display: grid;
+  grid-template-columns: 32% 68%;
 }
 
 .cert-plaque-ribbon {
@@ -1882,14 +1876,23 @@ footer {
 }
 
 @media (max-width: 900px) {
+  .hero {
+    min-height: auto;
+  }
+
+  .about-section {
+    min-height: auto;
+    padding: 72px 0;
+  }
+
   .hero-grid,
-  .about-grid,
-  .method-grid,
+  .about-split,
   .projects-grid,
   .contact-banner,
   .case-grid,
   .tinker-list {
     grid-template-columns: 1fr;
+    gap: 36px;
   }
 }
 

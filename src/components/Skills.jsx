@@ -29,7 +29,18 @@ function CertCardInner({ cert }) {
   return (
     <>
       <div className="cert-preview-box">
-        <CertPlaque cert={cert} />
+        {cert.image ? (
+          <div className="cert-real-frame">
+            <img
+              className="cert-real-img"
+              src={cert.image}
+              alt={`${cert.name} certificate issued by ${cert.issuer}`}
+              loading="lazy"
+            />
+          </div>
+        ) : (
+          <CertPlaque cert={cert} />
+        )}
         <span className="cert-corner-btn" aria-hidden="true">
           {cert.url ? '↗' : '✓'}
         </span>

@@ -188,10 +188,16 @@ try {
   const content = await page.evaluate(() => ({
     jobs: [...document.querySelectorAll('#experience .job h3')].map((h) => h.textContent),
     periods: [...document.querySelectorAll('#experience .job-period')].map((s) => s.textContent),
-    certPlaques: document.querySelectorAll('.cert-plaque').length,
+    aboutPhotoLoaded: Boolean(
+      document.querySelector('.about-photo-box img')?.complete &&
+        document.querySelector('.about-photo-box img')?.naturalWidth > 0,
+    ),
+    certVisuals: document.querySelectorAll('.cert-plaque, .cert-real-img').length,
+    certRealCount: document.querySelectorAll('.cert-real-img').length,
     certLinks: [...document.querySelectorAll('.cert-list li a')].map((a) => a.href),
     tinkering: [...document.querySelectorAll('.tinker-list li a')].map((a) => a.href),
   }))
+  check('about editorial section loads full portrait photo', content.aboutPhotoLoaded)
   check(
     'experience timeline lists completed Cybanext role and ongoing research',
     content.jobs.length === 2 &&
@@ -201,12 +207,13 @@ try {
     `${content.jobs[0]} (${content.periods[0]}) | ${content.jobs[1]}`,
   )
   check(
-    'cert showcase renders plaques and links all three verified credentials',
-    content.certPlaques === 6 &&
+    'cert showcase renders real cert images + plaques and links all three verified credentials',
+    content.certVisuals === 6 &&
+      content.certRealCount === 2 &&
       content.certLinks.some((h) => h.includes('hackviser.com/verify')) &&
       content.certLinks.some((h) => h.includes('labs.cyberwarfare.live/credential')) &&
       content.certLinks.some((h) => h.includes('infoseclabs.io/verify')),
-    `${content.certPlaques} plaques, ${content.certLinks.length} verified links`,
+    `${content.certRealCount} real + ${content.certVisuals - content.certRealCount} plaques, ${content.certLinks.length} verified`,
   )
   check(
     'tinkering row links both hobby repos',

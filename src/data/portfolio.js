@@ -1,3 +1,6 @@
+import mcbtaCertImg from '../assets/certs/mcbta.jpg'
+import socL1CertImg from '../assets/certs/soc-l1.jpg'
+
 /**
  * Single source of truth for everything on the site.
  * Edit the values below — no component changes required.
@@ -28,24 +31,9 @@ export const profile = {
   ],
   summary:
     'Incident triage, SIEM detection engineering, and low-level telemetry tools built in Python, Rust, C, and Bash.',
-  aboutExtra:
-    'Currently pursuing a BSc (Hons) in Ethical Hacking and Cybersecurity at Softwarica College in partnership with Coventry University. Every system I build serves a defensive goal: sub-10ms packet inspection, false-positive suppression, and host-level telemetry visibility so defenders catch real intrusions before impact.',
-  methodology: [
-    {
-      num: '01',
-      badge: 'SOC & SIEM Core',
-      title: 'Alert Triage & Detection Engineering',
-      body: 'Deep-dive incident investigation, real-time log correlation, and detection rule tuning across Splunk, Elastic, and Wazuh — engineered to surface genuine threats and cut analyst alert fatigue.',
-      tags: ['SIEM Triage', 'Log Correlation', 'Rule Tuning'],
-    },
-    {
-      num: '02',
-      badge: 'Telemetry & Hardening',
-      title: 'Wire & Host Threat Visibility',
-      body: 'Building raw-socket network detectors, studying endpoint event streams, and evaluating exposure paths from a defender’s lens to close monitoring blind spots and harden systems.',
-      tags: ['Packet Inspection', 'Endpoint Telemetry', 'Incident Response'],
-    },
-  ],
+  aboutSimple:
+    'I’m an Ethical Hacking & Cybersecurity undergraduate in Kathmandu and an ex-Cybanext Security Analyst. I build raw-socket detectors and tune SIEM rules so real intrusions stand out from background noise.',
+  aboutChips: ['Softwarica · Coventry BSc', 'Ex-Cybanext SOC', 'Kathmandu, Nepal'],
   education: [
     {
       title: 'BSc (Hons) Ethical Hacking and Cybersecurity',
@@ -112,8 +100,9 @@ export const profile = {
       code: 'MCBTA',
       name: 'Multi-Cloud Blue Team Analyst',
       issuer: 'CyberWarfare Labs',
-      date: '2026 · Verified',
+      date: 'Sep 2026 · Verified',
       credentialId: '6aa1e361…ec7f',
+      image: mcbtaCertImg,
       theme: 'navy-gold',
       url: 'https://labs.cyberwarfare.live/credential/achievement/6aa1e361ce6365c3b488ec7f',
     },
@@ -121,8 +110,9 @@ export const profile = {
       code: 'SOC L1',
       name: 'SOC Analyst Level 1',
       issuer: 'InfoSecLabs',
-      date: '2026 · Verified',
+      date: 'Sep 2026 · Verified',
       credentialId: 'CERT-2026-3-7557',
+      image: socL1CertImg,
       theme: 'gold-slate',
       url: 'https://infoseclabs.io/verify?id=CERT-2026-3-7557-MX26JD',
     },

@@ -1,51 +1,25 @@
+import profilePhoto from '../assets/profile.jpg'
 import { profile } from '../data/portfolio'
 
 export default function About() {
   return (
-    <section id="about" data-reveal>
-      <div className="shell">
-        <div className="kicker">01 · about</div>
-        <h2>Defending at wire speed.</h2>
-
-        <div className="about-grid">
-          <div>
-            <p>{profile.summary}</p>
-            <p>{profile.aboutExtra}</p>
-          </div>
-          <div className="meta">
-            {profile.education.map((entry) => (
-              <div key={entry.title}>
-                <span>Education</span>
-                {entry.title}
-                <br />
-                {entry.place} · {entry.period}
-              </div>
-            ))}
-            <div>
-              <span>Location</span>
-              {profile.location}
-            </div>
-          </div>
+    <section id="about" className="about-section" data-reveal>
+      <div className="shell about-split">
+        <div className="about-photo-box">
+          <img src={profilePhoto} alt={profile.name} />
         </div>
 
-        <div className="method-grid">
-          {profile.methodology.map((item) => (
-            <article className="card method-card" key={item.num}>
-              <div className="method-top">
-                <span className="method-badge">{item.badge}</span>
-                <span className="method-num">{item.num}</span>
-              </div>
-              <h3>{item.title}</h3>
-              <p>{item.body}</p>
-              <div className="tags">
-                {item.tags.map((tag) => (
-                  <span className="tag" key={tag}>
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            </article>
-          ))}
+        <div className="about-copy">
+          <div className="kicker">01 · about</div>
+          <h2>Defending at wire speed.</h2>
+          <p className="about-lede">{profile.aboutSimple}</p>
+          <div className="about-chips">
+            {profile.aboutChips.map((chip) => (
+              <span className="about-chip" key={chip}>
+                {chip}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
     </section>
