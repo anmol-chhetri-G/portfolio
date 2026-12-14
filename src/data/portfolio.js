@@ -8,43 +8,41 @@ export const profile = {
   firstName: 'Anmol Singh',
   lastName: 'Chhetri',
   eyebrow: "Hello, I'm",
-  badge: 'open to SOC roles · Security Analyst',
-  role: 'Security Analyst · Blue Team Core, Red Team Curiosity',
+  badge: 'open to SOC roles · Blue Team Defense',
+  role: 'Security Analyst · Blue Team Operations & Threat Detection',
   location: 'Kirtipur, Kathmandu, Nepal',
   email: 'anmolsinghchetri34@gmail.com',
   domain: 'anmolsinghchhetri.com.np',
   github: 'https://github.com/anmol-chhetri-G',
   linkedin: 'https://www.linkedin.com/in/anmol-chhetri-01408833a/',
   currently: {
-    label: 'Currently',
+    label: 'SOC Assignment',
     line1: 'Security Analyst · Cybanext',
-    line2: 'BSc (Hons) Ethical Hacking',
+    line2: 'Splunk · Elastic · Wazuh',
   },
   metrics: [
-    { value: '<10ms', label: 'detection' },
+    { value: '<10ms', label: 'packet detection' },
     { value: '−40%', label: 'false positives' },
     { value: '3', label: 'SIEM platforms' },
   ],
   summary:
-    'I bridge offensive reconnaissance and defensive SIEM engineering — real-time incident analysis and alert triage across Splunk, Elastic, and Wazuh, backed by custom low-level tooling in Python, Rust, C, and Bash.',
+    'I focus on Blue Team operations — real-time incident analysis, alert triage, and detection rule engineering across Splunk, Elastic, and Wazuh, backed by wire-speed telemetry tools in Python, Rust, C, and Bash.',
   aboutExtra:
-    'Currently pursuing a BSc (Hons) in Ethical Hacking and Cybersecurity at Softwarica College in partnership with Coventry University. I learn by building — raw-socket intrusion detectors, adaptive steganography, and input-event instrumentation that expose what defenders actually have to detect.',
+    'Currently pursuing a BSc (Hons) in Ethical Hacking and Cybersecurity at Softwarica College in partnership with Coventry University. Every system I build serves a defensive goal: sub-10ms packet inspection, false-positive suppression, and host-level telemetry visibility so defenders catch real intrusions before impact.',
   methodology: [
     {
       num: '01',
-      badge: 'Defensive Operations',
-      tone: 'primary',
-      title: 'Blue Team & SIEM Detection',
-      body: 'Deep-dive incident analysis, real-time alert triaging, and detection rule tuning across Splunk, Elastic, and Wazuh — engineered for sub-10ms inspection and high signal-to-noise ratios.',
-      tags: ['Alert Correlation', 'Log Monitoring', 'Rule Refinement'],
+      badge: 'SOC & SIEM Core',
+      title: 'Alert Triage & Detection Engineering',
+      body: 'Deep-dive incident investigation, real-time log correlation, and detection rule tuning across Splunk, Elastic, and Wazuh — engineered to surface genuine threats and cut analyst alert fatigue.',
+      tags: ['SIEM Triage', 'Log Correlation', 'Rule Tuning'],
     },
     {
       num: '02',
-      badge: 'Offensive Thinking',
-      tone: 'accent',
-      title: 'Red Team & Proactive Hardening',
-      body: 'Applying network reconnaissance, web vulnerability assessment, and continuous lab practice on TryHackMe and Hack The Box to anticipate adversary tactics before they become incidents.',
-      tags: ['Network Recon', 'Web Vuln Assessment', 'Secure Coding'],
+      badge: 'Telemetry & Hardening',
+      title: 'Wire & Host Threat Visibility',
+      body: 'Building raw-socket network detectors, studying endpoint event streams, and evaluating exposure paths from a defender’s lens to close monitoring blind spots and harden systems.',
+      tags: ['Packet Inspection', 'Endpoint Telemetry', 'Incident Response'],
     },
   ],
   education: [
@@ -69,43 +67,43 @@ export const profile = {
       current: true,
       points: [
         'Conducted deep-dive incident analysis and alert triaging within SIEM platforms (Splunk, Elastic, Wazuh) to identify, investigate, and mitigate security threats in real time.',
-        'Monitored network traffic and system logs to detect unauthorized access, anomalies, and potential breaches for rapid incident response.',
-        'Applied offensive security methodologies including network reconnaissance and web vulnerability assessment to proactively strengthen defensive postures.',
-        'Refined detection rules and collaborated on blue team operations, leveraging practical lab experience from TryHackMe and Hack The Box.',
+        'Monitored network traffic and system logs to detect unauthorized access, anomalies, and potential breaches for rapid incident containment.',
+        'Evaluated network and web exposure findings to strengthen defensive monitoring coverage and close detection blind spots.',
+        'Refined detection rules and collaborated on Blue Team SOC workflows, reinforced by defensive labs on TryHackMe and Hack The Box.',
       ],
     },
     {
       role: 'Security Researcher',
-      org: 'Independent Research',
+      org: 'Independent Defensive Research',
       type: 'Self-employed',
       period: 'Aug 2026 – Present',
       location: 'Remote',
       current: true,
       points: [
-        'Independent research across API security, web application testing, and vulnerability assessment.',
+        'Defensive telemetry research across API security, web exposure hardening, and detection engineering.',
       ],
     },
   ],
   skills: [
     {
-      label: 'SIEM & Threat Detection',
+      label: 'SIEM & Blue Team Ops',
       category: 'defensive',
-      items: ['Splunk', 'Elastic', 'Wazuh', 'Hive', 'TryHackMe', 'Hack The Box'],
+      items: ['Splunk', 'Elastic', 'Wazuh', 'TheHive', 'Alert Triage', 'Rule Tuning'],
     },
     {
-      label: 'Systems & Security Code',
+      label: 'Telemetry & Security Code',
       category: 'systems',
       items: ['Python', 'C', 'Rust', 'Bash', 'PowerShell'],
     },
     {
-      label: 'Networking & Protocols',
+      label: 'Network Defense',
       category: 'network',
-      items: ['TCP/IP', 'Raw Sockets', 'Subnetting', 'SSH', 'VTP', 'Ports & Protocols'],
+      items: ['TCP/IP', 'Raw Sockets', 'Traffic Analysis', 'Subnetting', 'SSH', 'Ports & Protocols'],
     },
     {
-      label: 'Systems & Tooling',
+      label: 'Endpoint & Platforms',
       category: 'systems',
-      items: ['Linux', 'Windows', '/dev/input', 'Wayland & X11', 'Cross-platform tooling'],
+      items: ['Linux', 'Windows', '/dev/input', 'Wayland & X11', 'TryHackMe', 'Hack The Box'],
     },
   ],
   certs: [
@@ -114,7 +112,7 @@ export const profile = {
       name: 'Certified Multi-Cloud Blue Team Analyst (MCBTA)',
       issuer: 'CyberWarfare Labs',
       url: 'https://labs.cyberwarfare.live/credential/achievement/6aa1e361ce6365c3b488ec7f',
-      tags: ['Cloud Security', 'SIEM & Logs', 'Threat Detection'],
+      tags: ['Cloud Defense', 'SIEM & Logs', 'Threat Detection'],
     },
     {
       code: 'SOC L1',
@@ -133,23 +131,23 @@ export const profile = {
     {
       code: 'CRTOM',
       name: 'Certified Red Team Operations Manager (CRTOM)',
-      issuer: 'Red Team Ops',
+      issuer: 'Adversary Emulation Awareness',
       url: '',
-      tags: ['Adversary Emulation', 'Ops Management'],
+      tags: ['TTPs', 'Purple-to-Blue Readiness'],
     },
     {
       code: 'CAPIJ',
       name: 'CAPIJ — Certified API Hacking Junior',
-      issuer: 'API Security',
+      issuer: 'API Exposure Hardening',
       url: '',
-      tags: ['API Testing', 'OWASP API'],
+      tags: ['API Security', 'OWASP API'],
     },
     {
       code: 'TOP 12',
       name: 'HackAstra Finalist — Ranked 12th',
-      issuer: 'National CTF / Hackathon',
+      issuer: 'National Cybersecurity Competition',
       url: '',
-      tags: ['CTF', 'Rapid Triage'],
+      tags: ['Incident Analysis', 'Rapid Triage'],
     },
   ],
   projects: [
@@ -159,10 +157,10 @@ export const profile = {
       metric: '<10ms latency · −40% FP',
       title: 'Network Intrusion Detection System',
       blurb:
-        'Real-time Python IDS for TCP/IP traffic monitoring with signature-based analysis to automate detection of unauthorized network probes.',
+        'Real-time Python IDS for TCP/IP traffic monitoring with signature-based analysis and sliding-window alert correlation.',
       description:
         'Built a raw-socket TCP/IP packet inspection engine in Python that continuously evaluates live frames against stateful port-scan, SYN-flood, and SSH brute-force signatures while correlating repeated probes to suppress noisy duplicate alerts.',
-      tags: ['Python', 'TCP/IP', 'Raw Sockets', 'Signature Analysis'],
+      tags: ['Python', 'TCP/IP', 'Raw Sockets', 'Blue Team IDS'],
       repo: 'https://github.com/anmol-chhetri-G/python-intrusion-detection-system',
       architecture: [
         { step: '01 · Capture', detail: 'AF_PACKET raw socket sniffs Ethernet/IPv4/TCP headers' },
@@ -192,10 +190,10 @@ export const profile = {
       metric: '1–4 bpp · CRC32 verified',
       title: 'LSB Steganography Tool',
       blurb:
-        'Python application for covert embedding and verified extraction using adaptive least-significant-bit steganography.',
+        'Python utility analyzing covert image embedding, chi-square steganalysis resistance, and CRC32 payload validation.',
       description:
-        'Designed a multi-layer covert channel utility that encrypts payloads prior to embedding, selects 1–4 bits per pixel adaptively based on local image variance, resists chi-square steganalysis, and validates integrity with CRC32 checksums on extraction.',
-      tags: ['Python', 'Adaptive LSB', 'Cryptography', 'CRC32'],
+        'Built to study how covert exfiltration channels hide payloads inside images — combining pre-embedding encryption, adaptive 1–4 bits-per-pixel placement based on local image variance, chi-square analysis awareness, and CRC32 integrity verification.',
+      tags: ['Python', 'Steganalysis', 'Cryptography', 'CRC32'],
       repo: 'https://github.com/anmol-chhetri-G/steg-doc',
       architecture: [
         { step: '01 · Encrypt', detail: 'Payload compressed and encrypted before bit serialization' },
@@ -224,10 +222,10 @@ def embed_bits(channel_val: int, bits: int, depth: int) -> int:
       metric: 'Wayland & X11 · pytest CI',
       title: 'Input-Event Logger (Educational)',
       blurb:
-        'Educational Linux kernel input-event monitor (/dev/input) supporting Wayland and X11 with shift translation and 1 MiB log rotation.',
+        'Defensive host telemetry lab reading Linux kernel input events (/dev/input) across Wayland and X11 with 1 MiB log rotation.',
       description:
-        'Built strictly for defensive research and endpoint telemetry study: reads raw keyboard event structs directly from Linux /dev/input devices using select() multiplexing, handles modifier translation across both Wayland and X11, rotates logs at 1 MiB, and runs under pytest, ruff, and GitHub Actions CI.',
-      tags: ['Python', 'Offensive Research', 'Linux /dev/input', 'Wayland & X11'],
+        'Built strictly for Blue Team endpoint telemetry research: inspects how raw keyboard event structs surface under Linux /dev/input via select() multiplexing across Wayland and X11, rotates logs at 1 MiB, and runs under pytest, ruff, and GitHub Actions CI so defenders know what host artifacts to monitor.',
+      tags: ['Python', 'Endpoint Telemetry', 'Linux /dev/input', 'Wayland & X11'],
       repo: 'https://github.com/anmol-chhetri-G/Keylogger',
       architecture: [
         { step: '01 · Discover', detail: 'Enumerate active keyboard descriptors under /dev/input/event*' },
@@ -256,10 +254,10 @@ for fd in readable:
       metric: 'CLI · Secret Hygiene',
       title: 'Password Manager',
       blurb:
-        'Python-based credential storage manager emphasizing secure secret handling fundamentals and local vault ergonomics.',
+        'Python-based credential storage manager emphasizing secure secret handling, salted KDFs, and defensive hygiene.',
       description:
-        'Built to practice hands-on credential hygiene: separating master key derivation from encrypted vault persistence, minimizing plaintext lifetime in memory, and enforcing clean CLI input handling to prevent accidental secret leakage.',
-      tags: ['Python', 'Security', 'CLI', 'Key Derivation'],
+        'Built to practice defensive credential hygiene: separating salted key derivation from encrypted vault persistence, minimizing plaintext lifetime in memory, and enforcing clean CLI input handling to prevent accidental secret leakage.',
+      tags: ['Python', 'Defensive Hygiene', 'CLI', 'Key Derivation'],
       repo: 'https://github.com/anmol-chhetri-G/Python-Password_manager',
       architecture: [
         { step: '01 · Derive', detail: 'Master passphrase stretched with salted KDF' },

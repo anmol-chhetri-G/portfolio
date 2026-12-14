@@ -66,15 +66,18 @@ try {
   const shape = await page.evaluate(() => {
     const dots = [...document.querySelectorAll('.dot')]
     const grid = document.querySelector('.dot-grid')
-    const avatar = document.querySelector('.avatar-frame img')
+    const front = document.querySelector('.avatar-face--front img')
+    const back = document.querySelector('.avatar-face--back img')
     return {
       count: dots.length,
       columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
       rows: new Set(dots.map((d) => Math.round(d.getBoundingClientRect().top))).size,
       fixed: getComputedStyle(grid).position === 'fixed',
       heading: document.querySelector('h1')?.textContent,
-      avatarSrc: avatar?.getAttribute('src') ?? '',
-      avatarLoaded: Boolean(avatar && avatar.complete && avatar.naturalWidth > 0),
+      frontSrc: front?.getAttribute('src') ?? '',
+      frontLoaded: Boolean(front && front.complete && front.naturalWidth > 0),
+      backSrc: back?.getAttribute('src') ?? '',
+      backLoaded: Boolean(back && back.complete && back.naturalWidth > 0),
       projects: [...document.querySelectorAll('.project h3')].map((h) => h.textContent),
       theme: document.documentElement.getAttribute('data-theme'),
     }
@@ -90,9 +93,12 @@ try {
   check('defaults to dark Midnight Tyrian theme', shape.theme === 'dark', `theme="${shape.theme}"`)
   check('hero settles to exact headline', shape.heading === 'Anmol Singh Chhetri', `h1 "${shape.heading}"`)
   check(
-    'hero character portrait loads with natural dimensions',
-    shape.avatarSrc.includes('avatar') && shape.avatarLoaded,
-    shape.avatarSrc,
+    'hero flip portrait loads both real photo and animated character',
+    shape.frontSrc.includes('profile') &&
+      shape.frontLoaded &&
+      shape.backSrc.includes('avatar') &&
+      shape.backLoaded,
+    `${shape.frontSrc} <-> ${shape.backSrc}`,
   )
   check(
     'four projects render with recruiter-safe naming',
@@ -100,6 +106,26 @@ try {
       shape.projects[0] === 'Network Intrusion Detection System' &&
       shape.projects.includes('Input-Event Logger (Educational)'),
     shape.projects.join(' | '),
+  )
+
+  // Verify Snapchat-style hover flip + sticky hold after mouseleave.
+  await page.hover('.avatar-flip-btn')
+  const flippedOnHover = await page.evaluate(() =>
+    document.querySelector('.avatar-flip-btn')?.classList.contains('flipped'),
+  )
+  await page.mouse.move(10, 10)
+  await page.waitForTimeout(800)
+  const stillHolding = await page.evaluate(() =>
+    document.querySelector('.avatar-flip-btn')?.classList.contains('flipped'),
+  )
+  await page.waitForTimeout(2800)
+  const revertedAfterHold = await page.evaluate(
+    () => !document.querySelector('.avatar-flip-btn')?.classList.contains('flipped'),
+  )
+  check(
+    'portrait flips on hover, holds after cursor leaves, then reverts',
+    Boolean(flippedOnHover && stillHolding && revertedAfterHold),
+    `hover=${flippedOnHover}, hold@800ms=${stillHolding}, revert@3.6s=${revertedAfterHold}`,
   )
 
   // ---- B. Static grid, interactive controls, theme toggle, reveal ----------
@@ -132,7 +158,7 @@ try {
     idsText?.includes('SSH_BRUTE_FORCE_THRESHOLD') ?? false,
   )
 
-  await page.click('[aria-label="Filter projects"] button:has-text("Network")')
+  await page.click('[aria-label="Filter projects"] button:has-text("Network IDS")')
   const filteredCount = await page.locator('.project').count()
   check('project category filter narrows rendered cards', filteredCount === 1, `${filteredCount} card`)
   await page.click('[aria-label="Filter projects"] button:has-text("All")')

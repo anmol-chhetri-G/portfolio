@@ -10,7 +10,7 @@ export default function NotFound() {
   useEffect(() => {
     document.title = 'Page not found | Anmol Singh Chhetri'
     return () => {
-      document.title = 'Anmol Singh Chhetri — Security Analyst'
+      document.title = 'Anmol Singh Chhetri — Blue Team Security Analyst'
     }
   }, [])
 

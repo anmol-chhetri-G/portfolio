@@ -3,7 +3,7 @@ import { Link, useParams } from 'react-router-dom'
 import { profile } from '../data/portfolio'
 import { copyToClipboard } from '../utils/clipboard'
 
-const DEFAULT_TITLE = 'Anmol Singh Chhetri — Security Analyst'
+const DEFAULT_TITLE = 'Anmol Singh Chhetri — Blue Team Security Analyst'
 
 export default function ProjectDetail({ onToast }) {
   const { slug } = useParams()

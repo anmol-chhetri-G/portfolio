@@ -4,9 +4,9 @@ import { profile } from '../data/portfolio'
 
 const FILTERS = [
   { key: 'all', label: 'All' },
-  { key: 'network', label: 'Network' },
-  { key: 'systems', label: 'Linux Kernel' },
-  { key: 'crypto', label: 'Crypto & CLI' },
+  { key: 'network', label: 'Network IDS' },
+  { key: 'systems', label: 'Host Telemetry' },
+  { key: 'crypto', label: 'Crypto & Hygiene' },
 ]
 
 export default function Work() {
@@ -22,7 +22,7 @@ export default function Work() {
       <div className="shell">
         <div className="kicker">03 · work</div>
         <div className="section-head-row">
-          <h2>Projects built to understand attackers.</h2>
+          <h2>Defensive tooling &amp; telemetry built from scratch.</h2>
           <div className="filter-row" role="group" aria-label="Filter projects">
             {FILTERS.map((item) => (
               <button

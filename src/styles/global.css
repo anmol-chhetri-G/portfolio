@@ -427,14 +427,14 @@ h2 {
 }
 
 /* ============================================================
-   Hero — split intro + animated character ring + IDS console
+   Hero — Blue-Team command strip, telemetry readout, 3D flip portrait & console
    ============================================================ */
 .hero {
   position: relative;
   min-height: calc(100vh - 64px);
   display: flex;
   align-items: center;
-  padding: 56px 0 72px;
+  padding: 28px 0 60px;
   overflow: hidden;
 }
 
@@ -443,8 +443,8 @@ h2 {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(620px 440px at 78% 28%, rgba(249, 157, 27, 0.14), transparent 64%),
-    radial-gradient(500px 380px at 14% 22%, rgba(76, 201, 240, 0.08), transparent 62%);
+    radial-gradient(660px 460px at 78% 28%, rgba(249, 157, 27, 0.14), transparent 64%),
+    radial-gradient(520px 380px at 14% 22%, rgba(76, 201, 240, 0.08), transparent 62%);
   pointer-events: none;
 }
 
@@ -457,6 +457,33 @@ h2 {
   z-index: 0;
 }
 
+.hero-shell {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+}
+
+.telemetry-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-bottom: 18px;
+  margin-bottom: 28px;
+  border-bottom: 1px solid var(--border);
+}
+
+.telemetry-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 18px;
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--muted);
+}
+
 .hero-grid > *,
 .about-grid > *,
 .method-grid > *,
@@ -467,11 +494,9 @@ h2 {
 }
 
 .hero-grid {
-  position: relative;
-  z-index: 1;
   display: grid;
   grid-template-columns: 1.08fr 0.92fr;
-  gap: 44px;
+  gap: 40px;
   align-items: center;
 }
 
@@ -486,7 +511,6 @@ h2 {
   border: 1px solid var(--line);
   border-radius: 999px;
   padding: 6px 14px;
-  margin-bottom: 20px;
 }
 
 .status-dot {
@@ -512,16 +536,16 @@ h2 {
   75%, 100% { transform: scale(2.4); opacity: 0; }
 }
 
-.hero-eyebrow {
+.hero-cmd {
   font-family: var(--mono);
-  font-size: 13px;
-  color: var(--muted);
-  margin-bottom: 8px;
+  font-size: 12.5px;
+  color: var(--accent-2);
+  margin-bottom: 12px;
 }
 
 .hero h1 {
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
-  line-height: 0.98;
+  font-size: clamp(2.6rem, 5.6vw, 4.4rem);
+  line-height: 0.96;
   letter-spacing: -0.03em;
 }
 
@@ -533,27 +557,62 @@ h2 {
   color: var(--accent);
 }
 
-.hero-role {
+.hero-thesis {
   margin-top: 16px;
-  font-family: var(--mono);
-  font-size: 12px;
-  letter-spacing: 0.15em;
-  text-transform: uppercase;
-  color: var(--accent-text);
+  font-family: var(--display);
+  font-size: clamp(1.15rem, 2vw, 1.45rem);
+  font-weight: 500;
+  line-height: 1.35;
+  color: var(--text);
+  max-width: 36ch;
 }
 
 .hero-summary {
-  margin-top: 18px;
+  margin-top: 14px;
   max-width: 54ch;
   color: var(--muted);
-  font-size: 16.5px;
+  font-size: 15.5px;
   line-height: 1.7;
+}
+
+.telemetry-bar {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-top: 24px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.telemetry-stat {
+  padding: 14px 16px 14px 0;
+}
+
+.telemetry-stat + .telemetry-stat {
+  padding-left: 16px;
+  border-left: 1px solid var(--border);
+}
+
+.telemetry-stat strong {
+  display: block;
+  font-family: var(--display);
+  font-size: 24px;
+  line-height: 1.1;
+  color: var(--accent-text);
+  letter-spacing: -0.02em;
+}
+
+.telemetry-stat span {
+  display: block;
+  margin-top: 3px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--muted);
 }
 
 .cta-row {
   display: flex;
-  gap: 12px;
-  margin-top: 28px;
+  gap: 10px;
+  margin-top: 24px;
   flex-wrap: wrap;
 }
 
@@ -562,9 +621,9 @@ h2 {
   align-items: center;
   gap: 8px;
   font-family: var(--mono);
-  font-size: 13px;
+  font-size: 12.5px;
   text-decoration: none;
-  padding: 11px 20px;
+  padding: 11px 18px;
   border-radius: 8px;
   cursor: pointer;
   border: 1px solid transparent;
@@ -593,82 +652,36 @@ h2 {
   transform: translateY(-1px);
 }
 
-.hero-socials {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  margin-top: 22px;
-  font-family: var(--mono);
-  font-size: 13px;
-}
-
-.hero-socials a {
-  color: var(--accent-2);
-  text-decoration: none;
-}
-
-.hero-socials a:hover {
-  text-decoration: underline;
-  text-underline-offset: 4px;
-}
-
-.metric-chips {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 12px;
-  margin-top: 28px;
-  padding-top: 24px;
-  border-top: 1px solid var(--border);
-}
-
-.metric-chip {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 12px 14px;
-}
-
-.metric-chip strong {
-  display: block;
-  font-family: var(--display);
-  font-size: 22px;
-  color: var(--accent-text);
-  letter-spacing: -0.02em;
-}
-
-.metric-chip span {
-  display: block;
-  margin-top: 3px;
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--muted);
-}
-
-/* Hero Right Column: Character Avatar Ring + SOC Console */
+/* Hero Right Column: Snapchat-style 3D Flip Portrait + SOC Console */
 .hero-right {
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
 }
 
-.analyst-identity {
+.dossier-card {
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 14px 18px;
+  gap: 20px;
+  padding: 18px 20px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: 14px;
+  border-radius: 16px;
   box-shadow: var(--shadow);
 }
 
-.avatar-ring-wrap {
+.avatar-flip-btn {
   position: relative;
-  width: 88px;
-  height: 88px;
+  width: 152px;
+  height: 152px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  border-radius: 50%;
 }
 
 .avatar-ring-outer {
@@ -679,50 +692,79 @@ h2 {
     from 0deg,
     var(--accent) 0deg 130deg,
     rgba(76, 201, 240, 0.55) 130deg 200deg,
-    rgba(249, 157, 27, 0.25) 200deg 280deg,
+    rgba(249, 157, 27, 0.28) 200deg 280deg,
     var(--accent) 280deg 360deg
   );
   animation: ringOrbit 9s linear infinite;
+  transition: box-shadow 0.3s ease;
+}
+
+.avatar-flip-btn.flipped .avatar-ring-outer {
+  box-shadow: 0 0 28px rgba(249, 157, 27, 0.4);
 }
 
 .avatar-ring-dashed {
   position: absolute;
-  inset: -5px;
+  inset: -6px;
   border-radius: 50%;
-  border: 1px dashed rgba(249, 157, 27, 0.45);
+  border: 1px dashed rgba(249, 157, 27, 0.5);
   animation: ringOrbitReverse 16s linear infinite;
 }
 
-.avatar-frame {
+.avatar-flip-scene {
   position: relative;
   z-index: 1;
-  width: 78px;
-  height: 78px;
+  width: 138px;
+  height: 138px;
   border-radius: 50%;
-  padding: 3px;
+  perspective: 1100px;
+}
+
+.avatar-flip-inner {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.avatar-flip-btn.flipped .avatar-flip-inner {
+  transform: rotateY(180deg);
+}
+
+.avatar-face {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  padding: 4px;
   background: var(--bg);
+  backface-visibility: hidden;
   overflow: hidden;
 }
 
-.avatar-frame img {
+.avatar-face--back {
+  transform: rotateY(180deg);
+}
+
+.avatar-face img {
   width: 100%;
   height: 100%;
   border-radius: 50%;
   object-fit: cover;
   display: block;
-  animation: avatarFloat 4.5s ease-in-out infinite;
 }
 
 .avatar-status-badge {
   position: absolute;
-  right: 2px;
-  bottom: 2px;
+  right: 8px;
+  bottom: 8px;
   z-index: 2;
-  width: 14px;
-  height: 14px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   background: var(--ok);
-  border: 2.5px solid var(--surface);
+  border: 3px solid var(--surface);
 }
 
 @keyframes ringOrbit {
@@ -733,30 +775,55 @@ h2 {
   to { transform: rotate(-360deg); }
 }
 
-@keyframes avatarFloat {
-  0%, 100% { transform: scale(1) translateY(0); }
-  50% { transform: scale(1.03) translateY(-1.5px); }
+.dossier-info {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
 }
 
-.hero-card {
+.dossier-kicker {
   font-family: var(--mono);
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.55;
-}
-
-.hero-card strong {
-  display: block;
   font-size: 11px;
   letter-spacing: 0.15em;
   text-transform: uppercase;
   color: var(--accent-text);
-  margin-bottom: 4px;
 }
 
-.hero-card-title {
+.dossier-role {
+  font-family: var(--display);
+  font-size: 18px;
+  font-weight: 700;
   color: var(--text);
-  font-weight: 600;
+  line-height: 1.25;
+}
+
+.dossier-stack {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.dossier-hint {
+  margin-top: 6px;
+}
+
+.hint-pill {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-soft);
+  border: 1px solid var(--border);
+  color: var(--muted);
+  transition: border-color 0.25s ease, color 0.25s ease, background-color 0.25s ease;
+}
+
+.hint-pill.active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 
 /* ============================================================
@@ -846,8 +913,8 @@ h2 {
 .console-screen {
   position: relative;
   margin-top: 10px;
-  padding: 14px;
-  min-height: 172px;
+  padding: 13px 14px;
+  min-height: 144px;
   background: var(--console-surface);
   border: 1px solid rgba(244, 238, 224, 0.1);
   border-radius: 10px;
@@ -1733,9 +1800,12 @@ footer {
   .timeline-node.current::after,
   .avatar-ring-outer,
   .avatar-ring-dashed,
-  .avatar-frame img,
   .console-cursor {
     animation: none !important;
+  }
+
+  .avatar-flip-inner {
+    transition: none !important;
   }
 
   *,
@@ -1774,11 +1844,22 @@ footer {
   }
 
   .hero {
-    padding: 40px 0 56px;
+    padding: 24px 0 52px;
   }
 
-  .metric-chips {
+  .telemetry-bar {
     grid-template-columns: 1fr;
+  }
+
+  .telemetry-stat + .telemetry-stat {
+    padding-left: 0;
+    border-left: 0;
+    border-top: 1px solid var(--border);
+  }
+
+  .dossier-card {
+    flex-direction: column;
+    text-align: center;
   }
 
   .console-sim-grid {

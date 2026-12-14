@@ -41,10 +41,10 @@ const CLI_OUTPUTS = {
   whoami: [
     '$ whoami',
     `name: ${profile.name}`,
+    `focus: Blue Team · SOC & Threat Detection`,
     `role: ${profile.currently.line1}`,
     'siem: Splunk · Elastic · Wazuh',
     'code: Python · Rust · C · Bash',
-    'degree: BSc (Hons) Ethical Hacking & Cybersecurity',
   ],
   siem: [
     '$ cat /etc/siem-stack.conf',

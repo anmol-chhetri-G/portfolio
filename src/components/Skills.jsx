@@ -3,9 +3,9 @@ import { profile } from '../data/portfolio'
 
 const SKILL_FILTERS = [
   { key: 'all', label: 'All' },
-  { key: 'defensive', label: 'SIEM & SecOps' },
-  { key: 'systems', label: 'Systems & Code' },
-  { key: 'network', label: 'Networking' },
+  { key: 'defensive', label: 'SIEM & Blue Team' },
+  { key: 'systems', label: 'Telemetry & Code' },
+  { key: 'network', label: 'Network Defense' },
 ]
 
 export default function Skills() {

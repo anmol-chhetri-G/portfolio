@@ -5,7 +5,7 @@ export default function About() {
     <section id="about" data-reveal>
       <div className="shell">
         <div className="kicker">01 · about</div>
-        <h2>Blue team core, red team curiosity.</h2>
+        <h2>Defending at wire speed.</h2>
 
         <div className="about-grid">
           <div>
