@@ -4,6 +4,7 @@ import Footer from './components/Footer'
 import Nav from './components/Nav'
 import ScrollManager from './components/ScrollManager'
 import TalonLoader from './components/TalonLoader'
+import ThreatIntercept from './components/ThreatIntercept'
 import Home from './pages/Home'
 import NotFound from './pages/NotFound'
 import ProjectDetail from './pages/ProjectDetail'
@@ -22,6 +23,7 @@ export default function App() {
   const [theme, setTheme] = useState(readInitialTheme)
   const [toast, setToast] = useState('')
   const [bootKey, setBootKey] = useState(0)
+  const [sweepKey, setSweepKey] = useState(0)
   const [loaderOpen, setLoaderOpen] = useState(() => {
     try {
       return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -68,9 +70,14 @@ export default function App() {
     setLoaderOpen(true)
   }, [])
 
+  const triggerSweep = useCallback(() => {
+    setSweepKey((k) => k + 1)
+  }, [])
+
   return (
     <div className="app">
       <TalonLoader open={loaderOpen} bootKey={bootKey} onDone={handleLoaderDone} />
+      <ThreatIntercept ready={!loaderOpen} externalTriggerKey={sweepKey} />
       <ScrollManager />
       <Nav theme={theme} onToggleTheme={toggleTheme} />
 
@@ -83,7 +90,7 @@ export default function App() {
         <Route path="*" element={<NotFound />} />
       </Routes>
 
-      <Footer onReplayLoader={replayLoader} />
+      <Footer onReplayLoader={replayLoader} onTriggerSweep={triggerSweep} />
 
       {toast && (
         <div className="toast" role="status" aria-live="polite">

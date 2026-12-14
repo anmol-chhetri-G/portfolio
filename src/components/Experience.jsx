@@ -22,10 +22,25 @@ export default function Experience() {
                 {job.org} · {job.type} · {job.location}
               </p>
               <ul>
-                {job.points.map((point) => (
-                  <li key={point}>{point}</li>
-                ))}
+                {job.points.map((point) =>
+                  typeof point === 'string' ? (
+                    <li key={point}>{point}</li>
+                  ) : (
+                    <li key={point.lead}>
+                      <strong>{point.lead}:</strong> {point.text}
+                    </li>
+                  ),
+                )}
               </ul>
+              {job.tags?.length > 0 && (
+                <div className="tags job-tags">
+                  {job.tags.map((tag) => (
+                    <span className="tag" key={tag}>
+                      {tag}
+                    </span>
+                  ))}
+                </div>
+              )}
             </article>
           ))}
         </div>

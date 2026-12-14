@@ -56,10 +56,31 @@ export const profile = {
       location: 'Remote',
       current: false,
       points: [
-        'Conducted deep-dive incident analysis and alert triaging within SIEM platforms (Splunk, Elastic, Wazuh) to identify, investigate, and mitigate security threats in real time.',
-        'Monitored network traffic and system logs to detect unauthorized access, anomalies, and potential breaches for rapid incident containment.',
-        'Evaluated network and web exposure findings to strengthen defensive monitoring coverage and close detection blind spots.',
-        'Refined detection rules and collaborated on Blue Team SOC workflows, reinforced by defensive labs on TryHackMe and Hack The Box.',
+        {
+          lead: 'SIEM Alert Triage & Incident Analysis',
+          text: 'Triaged security alerts and investigated incidents across Splunk, Elastic, and Wazuh to identify root causes and mitigate active threats in real time.',
+        },
+        {
+          lead: 'Network & System Log Monitoring',
+          text: 'Monitored network traffic and host logs to detect unauthorized access, anomalous behavior, and potential breaches for rapid event response.',
+        },
+        {
+          lead: 'Reconnaissance & Vulnerability Assessment',
+          text: 'Applied network reconnaissance and web vulnerability assessment methods to identify system weaknesses and strengthen defensive security posture.',
+        },
+        {
+          lead: 'Detection Rule Tuning & Blue Team Ops',
+          text: 'Refined SIEM detection rules and collaborated on Blue Team operations, backed by practical defensive labs on TryHackMe and Hack The Box.',
+        },
+      ],
+      tags: [
+        'Splunk',
+        'Elastic',
+        'Wazuh',
+        'Incident Triage',
+        'Traffic & Log Analysis',
+        'Web & Network Assessment',
+        'Rule Tuning',
       ],
     },
     {
@@ -70,8 +91,12 @@ export const profile = {
       location: 'Remote',
       current: true,
       points: [
-        'Defensive telemetry research across API security, web exposure hardening, and detection engineering.',
+        {
+          lead: 'Defensive Telemetry & Tooling',
+          text: 'Independent research across raw-socket detection engineering, API security assessment, and web exposure hardening.',
+        },
       ],
+      tags: ['Python', 'Rust', 'C', 'Detection Engineering', 'API Security'],
     },
   ],
   skills: [

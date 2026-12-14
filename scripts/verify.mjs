@@ -214,6 +214,68 @@ try {
     content.tinkering.join(' | '),
   )
 
+  // Return cleanly to top before testing Hero-pinned 6s SOC bug-catch sweep.
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }))
+  const hasGlobalFn = await page.evaluate(() => typeof window.spawnSecurityActivity === 'function')
+  await page.click('.sweep-trigger')
+  await page.waitForSelector('.sweep-hud[data-phase="spawn"]', { timeout: 1500 })
+  const spawnedBug = await page.evaluate(() => Boolean(document.querySelector('.sweep-bug-svg')))
+  await page.waitForSelector('.sweep-hud[data-phase="alert"]', { timeout: 2000 })
+  const alertGeometry = await page.evaluate(() => {
+    const detail = document.querySelector('.sweep-hud-detail')?.textContent ?? ''
+    const badge = document.querySelector('.sweep-hud-badge')?.textContent ?? ''
+    const actor = document.querySelector('.sweep-actor')?.getBoundingClientRect()
+    const avatar = document.querySelector('.hero-avatar-frame')?.getBoundingClientRect()
+    const stagePinned = document.querySelector('.sweep-stage')?.classList.contains('is-hero-pinned')
+    const overlapsAvatar = Boolean(
+      actor &&
+        avatar &&
+        actor.left < avatar.right &&
+        actor.right > avatar.left &&
+        actor.top < avatar.bottom &&
+        actor.bottom > avatar.top,
+    )
+    return {
+      hasIp: detail.includes('IP '),
+      hasEmDash: detail.includes('—') || badge.includes('—'),
+      stagePinned,
+      overlapsAvatar,
+    }
+  })
+  await page.waitForSelector('.sweep-hud[data-phase="contain"]', { timeout: 2500 })
+  await page.waitForSelector('.sweep-hud[data-phase="secure"]', { timeout: 3000 })
+  const secureText = await page.evaluate(
+    () => document.querySelector('.sweep-hud-badge')?.textContent ?? '',
+  )
+  await page.waitForSelector('.sweep-hud', { state: 'detached', timeout: 3000 })
+  check(
+    '6s SOC sweep pins bug to card corner (off avatar), reports IP cleanly, and confirms SYSTEM SECURE',
+    hasGlobalFn &&
+      spawnedBug &&
+      alertGeometry.stagePinned &&
+      alertGeometry.hasIp &&
+      !alertGeometry.hasEmDash &&
+      !alertGeometry.overlapsAvatar &&
+      secureText.includes('SYSTEM SECURE'),
+    `${secureText}`,
+  )
+
+  const contact = await page.evaluate(() => ({
+    heading: document.querySelector('#contact h2')?.textContent ?? '',
+    panelText: document.querySelector('.contact-panel')?.textContent ?? '',
+    rows: [...document.querySelectorAll('.contact-panel .contact-row span:first-child')].map(
+      (s) => s.textContent,
+    ),
+  }))
+  check(
+    'contact section omits Domain/Location and keeps grounded engineering copy',
+    contact.heading === 'Built for threat detection and SOC operations.' &&
+      !contact.panelText.includes('Kirtipur') &&
+      !contact.panelText.includes('Domain') &&
+      contact.rows.join('|') === 'Email|GitHub|LinkedIn',
+    contact.rows.join(' · '),
+  )
+
   // ---- C. SPA routing & 3D 404 cube ----------------------------------------
   const deep = await browser.newPage({ viewport: { width: 1280, height: 900 } })
   deep.on('pageerror', (e) => errors.push(`deep pageerror: ${e.message}`))

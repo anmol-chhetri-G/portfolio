@@ -1,6 +1,6 @@
 import { profile } from '../data/portfolio'
 
-export default function Footer({ onReplayLoader }) {
+export default function Footer({ onReplayLoader, onTriggerSweep }) {
   return (
     <footer>
       <div className="shell footer-inner">
@@ -8,6 +8,11 @@ export default function Footer({ onReplayLoader }) {
           <span>$</span> exit — session closed · © {new Date().getFullYear()} {profile.name}
         </span>
         <div className="footer-meta">
+          {onTriggerSweep && (
+            <button type="button" className="footer-replay" onClick={onTriggerSweep}>
+              run threat sweep
+            </button>
+          )}
           {onReplayLoader && (
             <button type="button" className="footer-replay" onClick={onReplayLoader}>
               replay talonflame

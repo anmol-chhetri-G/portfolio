@@ -8,10 +8,10 @@ export default function Contact({ onToast }) {
         <div className="contact-banner">
           <div>
             <div className="kicker">05 · contact</div>
-            <h2>Need a sharp defender on your security team?</h2>
+            <h2>Built for threat detection and SOC operations.</h2>
             <p>
-              Available for SOC Analyst, Blue Team Engineering, and security tooling roles.
-              Fast response via email or LinkedIn.
+              Hands-on with Splunk, Elastic, and Wazuh triage, incident investigation, and
+              custom detection tooling in Python, C, and Rust. Connect directly below.
             </p>
             <a className="contact-email-cta" href={`mailto:${profile.email}`}>
               {profile.email} →
@@ -51,19 +51,15 @@ export default function Contact({ onToast }) {
               <a href={`mailto:${profile.email}`}>{profile.email}</a>
             </div>
             <div className="contact-row">
-              <span>Domain</span>
-              <a href={`https://${profile.domain}`} target="_blank" rel="noreferrer">
-                {profile.domain} ↗
-              </a>
-            </div>
-            <div className="contact-row">
-              <span>Location</span>
-              <span>{profile.location}</span>
-            </div>
-            <div className="contact-row">
               <span>GitHub</span>
               <a href={profile.github} target="_blank" rel="noreferrer">
                 anmol-chhetri-G ↗
+              </a>
+            </div>
+            <div className="contact-row">
+              <span>LinkedIn</span>
+              <a href={profile.linkedin} target="_blank" rel="noreferrer">
+                Anmol Chhetri ↗
               </a>
             </div>
           </div>
