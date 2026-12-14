@@ -78,6 +78,7 @@ try {
       frontLoaded: Boolean(front && front.complete && front.naturalWidth > 0),
       backSrc: back?.getAttribute('src') ?? '',
       backLoaded: Boolean(back && back.complete && back.naturalWidth > 0),
+      hudRings: document.querySelectorAll('.hud-ring-outer, .hud-ring-inner').length,
       projects: [...document.querySelectorAll('.project h3')].map((h) => h.textContent),
       theme: document.documentElement.getAttribute('data-theme'),
     }
@@ -93,11 +94,12 @@ try {
   check('defaults to dark Midnight Tyrian theme', shape.theme === 'dark', `theme="${shape.theme}"`)
   check('hero settles to exact headline', shape.heading === 'Anmol Singh Chhetri', `h1 "${shape.heading}"`)
   check(
-    'hero flip portrait loads both real photo and animated character',
+    'hero flip portrait renders hacker HUD rings and loads both photos',
     shape.frontSrc.includes('profile') &&
       shape.frontLoaded &&
       shape.backSrc.includes('avatar') &&
-      shape.backLoaded,
+      shape.backLoaded &&
+      shape.hudRings === 2,
     `${shape.frontSrc} <-> ${shape.backSrc}`,
   )
   check(
@@ -173,14 +175,20 @@ try {
 
   await page.evaluate(() => document.querySelector('#experience').scrollIntoView({ block: 'start' }))
   await page.waitForTimeout(700)
-  const revealed = await page.evaluate(() =>
-    document.querySelector('#experience').classList.contains('in'),
+  const revealed = await page.evaluate(() => ({
+    expIn: document.querySelector('#experience').classList.contains('in'),
+    gridFaded: document.querySelector('.dot-grid')?.classList.contains('is-faded'),
+  }))
+  check(
+    'scroll reveal activates sections and dot grid fades past hero',
+    revealed.expIn && revealed.gridFaded,
+    '#experience.in + .dot-grid.is-faded',
   )
-  check('scroll reveal activates sections', revealed, '#experience.in')
 
   const content = await page.evaluate(() => ({
     jobs: [...document.querySelectorAll('#experience .job h3')].map((h) => h.textContent),
     periods: [...document.querySelectorAll('#experience .job-period')].map((s) => s.textContent),
+    certPlaques: document.querySelectorAll('.cert-plaque').length,
     certLinks: [...document.querySelectorAll('.cert-list li a')].map((a) => a.href),
     tinkering: [...document.querySelectorAll('.tinker-list li a')].map((a) => a.href),
   }))
@@ -193,11 +201,12 @@ try {
     `${content.jobs[0]} (${content.periods[0]}) | ${content.jobs[1]}`,
   )
   check(
-    'certifications link to all three verifiable credentials',
-    content.certLinks.some((h) => h.includes('hackviser.com/verify')) &&
+    'cert showcase renders plaques and links all three verified credentials',
+    content.certPlaques === 6 &&
+      content.certLinks.some((h) => h.includes('hackviser.com/verify')) &&
       content.certLinks.some((h) => h.includes('labs.cyberwarfare.live/credential')) &&
       content.certLinks.some((h) => h.includes('infoseclabs.io/verify')),
-    `${content.certLinks.length} verified certs`,
+    `${content.certPlaques} plaques, ${content.certLinks.length} verified links`,
   )
   check(
     'tinkering row links both hobby repos',

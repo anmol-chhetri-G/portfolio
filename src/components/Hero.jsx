@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { profile } from '../data/portfolio'
 import { copyToClipboard } from '../utils/clipboard'
 import AvatarFlip from './AvatarFlip'
-import NetworkCanvas from './NetworkCanvas'
 
 const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&'
 
@@ -63,7 +62,7 @@ export default function Hero({ onToast, ready = true }) {
 
   return (
     <header className="hero" id="top">
-      <NetworkCanvas />
+      <div className="hero-grid-bg" aria-hidden="true" />
 
       <div className="shell hero-shell">
         <div className="hero-grid">

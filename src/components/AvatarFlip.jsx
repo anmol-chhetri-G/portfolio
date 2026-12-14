@@ -6,9 +6,9 @@ import { profile } from '../data/portfolio'
 const HOLD_AFTER_LEAVE_MS = 3200
 
 /**
- * Snapchat-style 3D flip portrait medallion:
- * Shows zoomed real photo by default; flips smoothly on hover or tap to the
- * animated character and holds for ~3.2s even after the cursor leaves.
+ * Hacker-HUD rotating reticle + Snapchat-style 3D flip portrait medallion:
+ * Shows zoomed real photo by default; flips on hover/tap to animated character
+ * and holds for ~3.2s even after cursor leaves.
  */
 export default function AvatarFlip() {
   const [flipped, setFlipped] = useState(false)
@@ -44,7 +44,6 @@ export default function AvatarFlip() {
   }
 
   const handleFlipToggle = (e) => {
-    // Allow explicit button click or touch/keyboard toggle; avoid undoing initial hover on mouse click.
     if (e.currentTarget.classList.contains('avatar-flip-btn') && e.detail !== 0 && hoveredRef.current) {
       return
     }
@@ -72,8 +71,77 @@ export default function AvatarFlip() {
           aria-pressed={flipped}
           aria-label={`Portrait of ${profile.name} — hover or tap to flip between photo and animated character`}
         >
-          <span className="avatar-ring-dashed" aria-hidden="true" />
-          <span className="avatar-ring-outer" aria-hidden="true" />
+          {/* Outer rotating radar azimuth + segmented targeting arcs */}
+          <svg
+            className="hud-ring-outer"
+            viewBox="0 0 260 260"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle
+              cx="130"
+              cy="130"
+              r="124"
+              stroke="var(--accent)"
+              strokeOpacity="0.32"
+              strokeWidth="1.5"
+              strokeDasharray="2 9"
+            />
+            <circle
+              cx="130"
+              cy="130"
+              r="118"
+              stroke="var(--accent)"
+              strokeWidth="2.5"
+              strokeLinecap="butt"
+              strokeDasharray="62 28 14 48 42 36"
+            />
+            <circle
+              cx="130"
+              cy="130"
+              r="118"
+              stroke="var(--accent-2)"
+              strokeOpacity="0.65"
+              strokeWidth="2"
+              strokeDasharray="18 140 24 140"
+              strokeDashoffset="44"
+            />
+            {/* Cardinal targeting notches */}
+            <path
+              d="M130 2 V12 M130 248 V258 M2 130 H12 M248 130 H258"
+              stroke="var(--accent)"
+              strokeWidth="2"
+            />
+          </svg>
+
+          {/* Inner counter-rotating lock reticle */}
+          <svg
+            className="hud-ring-inner"
+            viewBox="0 0 240 240"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle
+              cx="120"
+              cy="120"
+              r="112"
+              stroke="var(--accent-2)"
+              strokeOpacity="0.45"
+              strokeWidth="1"
+              strokeDasharray="4 6"
+            />
+            <circle
+              cx="120"
+              cy="120"
+              r="112"
+              stroke="var(--accent)"
+              strokeWidth="2.5"
+              strokeDasharray="26 150 26 150"
+            />
+          </svg>
+
+          <span className="hud-crosshair hud-crosshair--tl" aria-hidden="true" />
+          <span className="hud-crosshair hud-crosshair--br" aria-hidden="true" />
 
           <span className="avatar-flip-scene">
             <span className="avatar-flip-inner">

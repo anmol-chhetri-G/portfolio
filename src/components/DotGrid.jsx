@@ -1,14 +1,33 @@
+import { useEffect, useState } from 'react'
+
 const COLUMNS = 13
 const ROWS = 13
 
 /**
- * Static dot field: a faint fullscreen backdrop. No animation, no JS —
- * pure markup + CSS, so there is nothing to pause, persist, or reduce.
+ * Hero-scoped radial-faded dot field. Fades out smoothly once scrolled past
+ * the hero so lower sections breathe on a clean solid background.
  */
 export default function DotGrid() {
+  const [faded, setFaded] = useState(false)
+
+  useEffect(() => {
+    const hero = document.getElementById('top')
+    if (!hero) return
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setFaded(!entry.isIntersecting)
+      },
+      { threshold: 0.15 },
+    )
+
+    observer.observe(hero)
+    return () => observer.disconnect()
+  }, [])
+
   return (
     <div
-      className="dot-grid"
+      className={`dot-grid${faded ? ' is-faded' : ''}`}
       style={{ '--dot-cols': COLUMNS, '--dot-rows': ROWS }}
       aria-hidden="true"
     >

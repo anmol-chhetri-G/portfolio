@@ -8,6 +8,47 @@ const SKILL_FILTERS = [
   { key: 'network', label: 'Network Defense' },
 ]
 
+function CertPlaque({ cert }) {
+  return (
+    <div className={`cert-plaque cert-plaque--${cert.theme || 'navy-gold'}`} aria-hidden="true">
+      <div className="cert-plaque-ribbon">
+        <span className="cert-plaque-issuer-tag">{cert.issuer}</span>
+        <span className="cert-plaque-code">{cert.code}</span>
+      </div>
+      <div className="cert-plaque-main">
+        <span className="cert-plaque-kicker">CERTIFICATE OF ACHIEVEMENT</span>
+        <span className="cert-plaque-holder">{profile.name}</span>
+        <strong className="cert-plaque-title">{cert.name}</strong>
+        <span className="cert-plaque-id">ID: {cert.credentialId}</span>
+      </div>
+    </div>
+  )
+}
+
+function CertCardInner({ cert }) {
+  return (
+    <>
+      <div className="cert-preview-box">
+        <CertPlaque cert={cert} />
+        <span className="cert-corner-btn" aria-hidden="true">
+          {cert.url ? '↗' : '✓'}
+        </span>
+      </div>
+
+      <div className="cert-body">
+        <span className="cert-issuer">{cert.issuer}</span>
+        <div className="cert-title">{cert.name}</div>
+        <div className="cert-meta-foot">
+          <span>{cert.date}</span>
+          <span className="cert-foot-arrow" aria-hidden="true">
+            {cert.url ? '↗' : '•'}
+          </span>
+        </div>
+      </div>
+    </>
+  )
+}
+
 export default function Skills() {
   const [filter, setFilter] = useState('all')
 
@@ -56,32 +97,21 @@ export default function Skills() {
         <ul className="cert-list">
           {profile.certs.map((cert) => (
             <li className="cert-card" key={cert.name}>
-              <div>
-                <div className="cert-top">
-                  <span className="cert-code">{cert.code}</span>
-                  {cert.url && (
-                    <a
-                      className="cert-verify"
-                      href={cert.url}
-                      target="_blank"
-                      rel="noreferrer"
-                    >
-                      verify ↗
-                    </a>
-                  )}
+              {cert.url ? (
+                <a
+                  className="cert-card-link"
+                  href={cert.url}
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label={`Verify ${cert.name} from ${cert.issuer}`}
+                >
+                  <CertCardInner cert={cert} />
+                </a>
+              ) : (
+                <div className="cert-card-link cert-card-link--static">
+                  <CertCardInner cert={cert} />
                 </div>
-                <div className="cert-title">{cert.name}</div>
-                {cert.tags?.length > 0 && (
-                  <div className="tags cert-tags">
-                    {cert.tags.map((tag) => (
-                      <span className="tag" key={tag}>
-                        {tag}
-                      </span>
-                    ))}
-                  </div>
-                )}
-              </div>
-              {cert.issuer && <span className="cert-issuer">{cert.issuer}</span>}
+              )}
             </li>
           ))}
         </ul>
