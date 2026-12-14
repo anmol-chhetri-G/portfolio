@@ -10,6 +10,7 @@ import NotFound from './pages/NotFound'
 import ProjectDetail from './pages/ProjectDetail'
 
 const THEME_STORAGE_KEY = 'asc_theme_mode'
+const LOAD_DELAY_THRESHOLD_MS = 280
 
 function readInitialTheme() {
   try {
@@ -19,19 +20,92 @@ function readInitialTheme() {
   }
 }
 
+function getInitialLoaderStatus() {
+  try {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      return 'done'
+    }
+  } catch {
+    return 'done'
+  }
+  return 'checking'
+}
+
+/** Resolves once window 'load', web fonts, and all eager (non-lazy) images finish loading. */
+function whenBrowserLoaded(signal) {
+  const docPromise =
+    document.readyState === 'complete'
+      ? Promise.resolve()
+      : new Promise((resolve) => {
+          window.addEventListener('load', resolve, { once: true, signal })
+        })
+
+  const fontsPromise = document.fonts?.ready ?? Promise.resolve()
+
+  const imagesPromise = new Promise((resolve) => {
+    const raf = window.requestAnimationFrame(() => {
+      if (signal.aborted) return
+      const pending = [...document.querySelectorAll('img:not([loading="lazy"])')].filter(
+        (img) => !img.complete,
+      )
+      if (!pending.length) {
+        resolve()
+        return
+      }
+      let remaining = pending.length
+      const onSettled = () => {
+        remaining -= 1
+        if (remaining <= 0) resolve()
+      }
+      for (const img of pending) {
+        img.addEventListener('load', onSettled, { once: true, signal })
+        img.addEventListener('error', onSettled, { once: true, signal })
+      }
+    })
+    signal.addEventListener('abort', () => window.cancelAnimationFrame(raf), { once: true })
+  })
+
+  return Promise.all([docPromise, fontsPromise, imagesPromise])
+}
+
 export default function App() {
   const [theme, setTheme] = useState(readInitialTheme)
   const [toast, setToast] = useState('')
   const [bootKey, setBootKey] = useState(0)
   const [sweepKey, setSweepKey] = useState(0)
-  const [loaderOpen, setLoaderOpen] = useState(() => {
-    try {
-      return !window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    } catch {
-      return false
-    }
-  })
+  const [loaderStatus, setLoaderStatus] = useState(getInitialLoaderStatus)
+  const [pageLoaded, setPageLoaded] = useState(() => loaderStatus === 'done')
+  const [isReplay, setIsReplay] = useState(false)
   const toastTimer = useRef(0)
+
+  // Only show the 3D Flame Charge loader when browser page/asset loading exceeds 280ms.
+  useEffect(() => {
+    if (loaderStatus === 'done' || pageLoaded) return undefined
+
+    const controller = new AbortController()
+    const { signal } = controller
+
+    whenBrowserLoaded(signal).then(() => {
+      if (signal.aborted) return
+      setPageLoaded(true)
+      setLoaderStatus((prev) => (prev === 'checking' ? 'done' : prev))
+    })
+
+    let delayTimer = 0
+    if (loaderStatus === 'checking') {
+      const remaining = Math.max(0, LOAD_DELAY_THRESHOLD_MS - performance.now())
+      delayTimer = window.setTimeout(() => {
+        if (!signal.aborted) {
+          setLoaderStatus((prev) => (prev === 'checking' ? 'open' : prev))
+        }
+      }, remaining)
+    }
+
+    return () => {
+      controller.abort()
+      if (delayTimer) window.clearTimeout(delayTimer)
+    }
+  }, [loaderStatus, pageLoaded])
 
   useEffect(() => {
     const root = document.documentElement
@@ -62,30 +136,39 @@ export default function App() {
   }, [notify])
 
   const handleLoaderDone = useCallback(() => {
-    setLoaderOpen(false)
+    setLoaderStatus('done')
+    setIsReplay(false)
   }, [])
 
   const replayLoader = useCallback(() => {
+    setIsReplay(true)
+    setPageLoaded(true)
     setBootKey((k) => k + 1)
-    setLoaderOpen(true)
+    setLoaderStatus('open')
   }, [])
 
   const triggerSweep = useCallback(() => {
     setSweepKey((k) => k + 1)
   }, [])
 
+  const loaderOpen = loaderStatus === 'open'
+  const appReady = loaderStatus === 'done'
+
   return (
     <div className="app">
-      <TalonLoader open={loaderOpen} bootKey={bootKey} onDone={handleLoaderDone} onReplay={replayLoader} />
-      <ThreatIntercept ready={!loaderOpen} externalTriggerKey={sweepKey} />
+      <TalonLoader
+        open={loaderOpen}
+        bootKey={bootKey}
+        appReady={isReplay || pageLoaded}
+        onDone={handleLoaderDone}
+        onReplay={replayLoader}
+      />
+      <ThreatIntercept ready={appReady} externalTriggerKey={sweepKey} />
       <ScrollManager />
       <Nav theme={theme} onToggleTheme={toggleTheme} />
 
       <Routes>
-        <Route
-          path="/"
-          element={<Home onToast={notify} ready={!loaderOpen} />}
-        />
+        <Route path="/" element={<Home onToast={notify} ready={appReady} />} />
         <Route path="/projects/:slug" element={<ProjectDetail onToast={notify} />} />
         <Route path="*" element={<NotFound />} />
       </Routes>

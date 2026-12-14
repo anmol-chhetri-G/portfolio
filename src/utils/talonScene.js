@@ -600,6 +600,7 @@ export async function initTalonThreeScene({
   talonData,
   mountEl,
   isDisposed,
+  isAppReady = () => true,
   onProgress,
   onPhaseChange,
   onReadout,
@@ -725,16 +726,37 @@ export async function initTalonThreeScene({
 
   const updateRig = (bootDt, fxDt) => {
     state.simTime += fxDt
+    const pageReady = isAppReady()
     state.bootTime += bootDt
 
-    if (!state.completed && state.bootTime >= BOOT_DURATION) {
+    if (!pageReady && state.bootTime > CHARGE_END) {
+      state.bootTime = CHARGE_END
+    }
+
+    if (!state.completed && pageReady && state.bootTime >= BOOT_DURATION) {
       state.bootTime = BOOT_DURATION
       state.completed = true
       onComplete()
       return
     }
 
-    const motion = sampleBootMotion(state.bootTime, state.orbitYaw, state.orbitPitch)
+    const waitingForPage = !pageReady && state.bootTime >= CHARGE_END
+    const motion = waitingForPage
+      ? {
+          heat: 0.42 + Math.sin(state.simTime * 2.2) * 0.05,
+          posX: -54,
+          posY: -6 + Math.sin(state.simTime * 1.8) * 3,
+          posZ: 14,
+          rotY: state.orbitYaw,
+          rotX: state.orbitPitch,
+          scale: BASE_SCALE * 1.03,
+          lightBloom: 0.06 + Math.sin(state.simTime * 2.4) * 0.02,
+          phase: 'ignite',
+          progress: 78,
+          status: 'SYSTEM SYNC // LOADING PORTFOLIO',
+        }
+      : sampleBootMotion(state.bootTime, state.orbitYaw, state.orbitPitch)
+
     state.heat = motion.heat
     onPhaseChange(motion.phase)
     onProgress(motion.progress, motion.status)
@@ -873,7 +895,11 @@ export async function initTalonThreeScene({
     particles.emberGeometry.attributes.position.needsUpdate = true
     particles.emberMaterial.opacity = 0.06 + auraAlpha * 0.88
 
-    onReadout(`FLAME CHARGE · ${Math.round(motion.heat * 100)}% OUTPUT`)
+    onReadout(
+      waitingForPage
+        ? 'FLIGHT SYSTEMS READY · WAITING FOR BROWSER LOAD'
+        : `FLAME CHARGE · ${Math.round(motion.heat * 100)}% OUTPUT`,
+    )
   }
 
   const canvas = renderer.domElement

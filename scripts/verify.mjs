@@ -58,10 +58,20 @@ try {
   page.on('pageerror', (e) => errors.push(`home pageerror: ${e.message}`))
   page.on('console', (m) => m.type() === 'error' && errors.push(`home console: ${m.text()}`))
 
+  // Fast local loads skip the splash intro automatically so Hero is ready immediately.
+  const fetchedThreeOnFastLoad = []
+  page.on('request', (req) => {
+    if (req.url().includes('three.module')) fetchedThreeOnFastLoad.push(req.url())
+  })
   await page.goto(`${PREVIEW}/`, { waitUntil: 'networkidle' })
-  await page.waitForSelector('.talon-loader', { state: 'detached', timeout: 8500 })
-  // Allow the post-boot hero name scramble (~450ms) to finish settling.
-  await page.waitForTimeout(650)
+  // Allow the post-boot hero name scramble (~450ms) and delay check to settle.
+  await page.waitForTimeout(750)
+  const fastLoadLoaderVisible = await page.evaluate(() => Boolean(document.querySelector('.talon-loader')))
+  check(
+    'fast page load skips blocking splash and avoids fetching 3D bundle eagerly',
+    !fastLoadLoaderVisible && fetchedThreeOnFastLoad.length === 0,
+    `loaderVisible=${fastLoadLoaderVisible}, threeRequests=${fetchedThreeOnFastLoad.length}`,
+  )
 
   const shape = await page.evaluate(() => {
     const dots = [...document.querySelectorAll('.dot')]
@@ -297,6 +307,19 @@ try {
       loaderState.readout.length > 0,
     `${loaderState.hasCanvas ? '3D WebGL' : 'CSS fallback'} · phase=${loaderState.phase}`,
   )
+
+  // Verify slow/delayed browser load automatically summons the Flame Charge loader, then clears once loaded.
+  const slowPage = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+  slowPage.on('pageerror', (e) => errors.push(`slow pageerror: ${e.message}`))
+  await slowPage.route('**/assets/avatar-character*.jpg', async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 900))
+    await route.continue()
+  })
+  await slowPage.goto(`${PREVIEW}/`, { waitUntil: 'domcontentloaded' })
+  await slowPage.waitForSelector('.talon-loader', { state: 'visible', timeout: 2000 })
+  await slowPage.waitForSelector('.talon-loader', { state: 'detached', timeout: 8500 })
+  check('delayed browser load triggers Flame Charge loader until page completes', true)
+  await slowPage.close()
 
   // ---- C. SPA routing & 3D 404 cube ----------------------------------------
   const deep = await browser.newPage({ viewport: { width: 1280, height: 900 } })

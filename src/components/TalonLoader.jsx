@@ -14,7 +14,7 @@ const INITIAL_READOUT = 'PEREGRINE FLIGHT RIG · FLAME CHARGE SYSTEMS'
  * Interactive Three.js 51-bone Talonflame Flame Charge intro sequence
  * (with automatic CSS fallback when WebGL is unavailable).
  */
-function TalonStage({ onDone, onReplay }) {
+function TalonStage({ appReady = true, onDone, onReplay }) {
   const [progress, setProgress] = useState(0)
   const [phase, setPhase] = useState('cruise')
   const [status, setStatus] = useState('BOOT // CRUISING FLIGHT')
@@ -29,11 +29,16 @@ function TalonStage({ onDone, onReplay }) {
 
   const onDoneRef = useRef(onDone)
   const onReplayRef = useRef(onReplay)
+  const appReadyRef = useRef(appReady)
 
   useEffect(() => {
     onDoneRef.current = onDone
     onReplayRef.current = onReplay
   }, [onDone, onReplay])
+
+  useEffect(() => {
+    appReadyRef.current = appReady
+  }, [appReady])
 
   const lastPctRef = useRef(-1)
   const lastPhaseRef = useRef('cruise')
@@ -126,7 +131,14 @@ function TalonStage({ onDone, onReplay }) {
         if (disposed || document.hidden || finishingRef.current) return
         fallbackElapsed = Math.min(BOOT_DURATION, (now - fallbackStartedAt) / 1000)
 
-        if (fallbackElapsed < CRUISE_END) {
+        const waitingForPage = !appReadyRef.current && fallbackElapsed >= CHARGE_END
+        if (waitingForPage) {
+          fallbackElapsed = CHARGE_END
+          fallbackStartedAt = now - CHARGE_END * 1000
+          setPhaseSafe('ignite')
+          setProgressSafe(78, 'SYSTEM SYNC // LOADING PORTFOLIO')
+          setReadoutSafe('FLIGHT SYSTEMS READY · WAITING FOR BROWSER LOAD')
+        } else if (fallbackElapsed < CRUISE_END) {
           setPhaseSafe('cruise')
           setProgressSafe(8 + (fallbackElapsed / CRUISE_END) * 20, 'BOOT // CRUISING FLIGHT')
         } else if (fallbackElapsed < ACCEL_END) {
@@ -149,7 +161,7 @@ function TalonStage({ onDone, onReplay }) {
           )
         }
 
-        if (fallbackElapsed >= BOOT_DURATION) {
+        if (appReadyRef.current && fallbackElapsed >= BOOT_DURATION) {
           completeSequence(false)
           return
         }
@@ -211,6 +223,7 @@ function TalonStage({ onDone, onReplay }) {
           talonData,
           mountEl: mountRef.current,
           isDisposed: () => disposed || finishingRef.current,
+          isAppReady: () => appReadyRef.current,
           onProgress: setProgressSafe,
           onPhaseChange: setPhaseSafe,
           onReadout: setReadoutSafe,
@@ -311,7 +324,7 @@ function TalonStage({ onDone, onReplay }) {
   )
 }
 
-export default function TalonLoader({ open, bootKey, onDone, onReplay }) {
+export default function TalonLoader({ open, bootKey, appReady = true, onDone, onReplay }) {
   if (!open) return null
-  return <TalonStage key={bootKey} onDone={onDone} onReplay={onReplay} />
+  return <TalonStage key={bootKey} appReady={appReady} onDone={onDone} onReplay={onReplay} />
 }
