@@ -652,28 +652,31 @@ h2 {
   transform: translateY(-1px);
 }
 
-/* Hero Right Column: Snapchat-style 3D Flip Portrait + SOC Console */
+/* Hero Right Column: Snapchat-style 3D Flip Portrait Showcase */
 .hero-right {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
+  justify-content: center;
 }
 
 .dossier-card {
+  width: 100%;
+  max-width: 400px;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 20px;
-  padding: 18px 20px;
-  background: var(--surface);
+  text-align: center;
+  gap: 22px;
+  padding: 32px 28px 26px;
+  background: linear-gradient(165deg, var(--surface) 0%, var(--bg-soft) 100%);
   border: 1px solid var(--line);
-  border-radius: 16px;
+  border-radius: 22px;
   box-shadow: var(--shadow);
 }
 
 .avatar-flip-btn {
   position: relative;
-  width: 152px;
-  height: 152px;
+  width: 248px;
+  height: 248px;
   flex-shrink: 0;
   display: grid;
   place-items: center;
@@ -700,12 +703,12 @@ h2 {
 }
 
 .avatar-flip-btn.flipped .avatar-ring-outer {
-  box-shadow: 0 0 28px rgba(249, 157, 27, 0.4);
+  box-shadow: 0 0 36px rgba(249, 157, 27, 0.42);
 }
 
 .avatar-ring-dashed {
   position: absolute;
-  inset: -6px;
+  inset: -8px;
   border-radius: 50%;
   border: 1px dashed rgba(249, 157, 27, 0.5);
   animation: ringOrbitReverse 16s linear infinite;
@@ -714,10 +717,10 @@ h2 {
 .avatar-flip-scene {
   position: relative;
   z-index: 1;
-  width: 138px;
-  height: 138px;
+  width: 228px;
+  height: 228px;
   border-radius: 50%;
-  perspective: 1100px;
+  perspective: 1200px;
 }
 
 .avatar-flip-inner {
@@ -737,7 +740,7 @@ h2 {
   position: absolute;
   inset: 0;
   border-radius: 50%;
-  padding: 4px;
+  padding: 5px;
   background: var(--bg);
   backface-visibility: hidden;
   overflow: hidden;
@@ -757,11 +760,11 @@ h2 {
 
 .avatar-status-badge {
   position: absolute;
-  right: 8px;
-  bottom: 8px;
+  right: 18px;
+  bottom: 18px;
   z-index: 2;
-  width: 16px;
-  height: 16px;
+  width: 18px;
+  height: 18px;
   border-radius: 50%;
   background: var(--ok);
   border: 3px solid var(--surface);
@@ -776,10 +779,14 @@ h2 {
 }
 
 .dossier-info {
+  width: 100%;
   min-width: 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  align-items: center;
+  gap: 6px;
 }
 
 .dossier-kicker {
@@ -792,7 +799,7 @@ h2 {
 
 .dossier-role {
   font-family: var(--display);
-  font-size: 18px;
+  font-size: 20px;
   font-weight: 700;
   color: var(--text);
   line-height: 1.25;
@@ -805,14 +812,14 @@ h2 {
 }
 
 .dossier-hint {
-  margin-top: 6px;
+  margin-top: 8px;
 }
 
 .hint-pill {
   display: inline-block;
   font-family: var(--mono);
   font-size: 11px;
-  padding: 4px 10px;
+  padding: 5px 12px;
   border-radius: 999px;
   background: var(--bg-soft);
   border: 1px solid var(--border);
@@ -826,169 +833,6 @@ h2 {
   color: var(--accent-text);
 }
 
-/* ============================================================
-   SOC Console (CLI + IDS Simulator) — scanlines inside terminal only
-   ============================================================ */
-.console-shell {
-  background: var(--console-bg);
-  color: var(--console-text);
-  border: 1px solid rgba(249, 157, 27, 0.3);
-  border-radius: 14px;
-  padding: 18px;
-  box-shadow: var(--shadow);
-}
-
-.console-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid rgba(244, 238, 224, 0.12);
-}
-
-.console-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--mono);
-  font-size: 12px;
-  color: var(--console-text);
-}
-
-.console-dot {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #f99d1b;
-}
-
-.console-tabs {
-  display: flex;
-  gap: 6px;
-}
-
-.sim-tab {
-  font-family: var(--mono);
-  font-size: 11px;
-  padding: 5px 10px;
-  border-radius: 6px;
-  border: 0;
-  cursor: pointer;
-  transition: background-color 0.2s ease, color 0.2s ease;
-}
-
-.sim-tab[aria-pressed='true'] {
-  background: #f99d1b;
-  color: #081622;
-  font-weight: 700;
-}
-
-.sim-tab[aria-pressed='false'] {
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--console-text);
-}
-
-.sim-tab[aria-pressed='false']:hover {
-  background: rgba(255, 255, 255, 0.16);
-}
-
-.console-meta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 12px;
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--console-muted);
-}
-
-.latency-badge {
-  background: rgba(249, 157, 27, 0.16);
-  color: #f99d1b;
-  padding: 2px 8px;
-  border-radius: 4px;
-}
-
-.console-screen {
-  position: relative;
-  margin-top: 10px;
-  padding: 13px 14px;
-  min-height: 144px;
-  background: var(--console-surface);
-  border: 1px solid rgba(244, 238, 224, 0.1);
-  border-radius: 10px;
-  font-family: var(--mono);
-  font-size: 12px;
-  line-height: 1.65;
-  overflow: hidden;
-}
-
-/* Scanlines strictly inside terminal screen */
-.console-screen::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    to bottom,
-    rgba(255, 255, 255, 0) 0px,
-    rgba(255, 255, 255, 0) 2px,
-    rgba(0, 0, 0, 0.18) 3px
-  );
-  opacity: 0.45;
-}
-
-.console-line {
-  position: relative;
-  z-index: 1;
-}
-
-.console-line--muted {
-  color: var(--console-muted);
-}
-
-.console-line--accent {
-  color: #f99d1b;
-}
-
-.console-line--ok {
-  color: #34d399;
-}
-
-.console-line--alert {
-  color: #f87171;
-}
-
-.console-cursor {
-  display: inline-block;
-  width: 8px;
-  height: 13px;
-  margin-left: 4px;
-  vertical-align: -2px;
-  background: #f99d1b;
-  animation: cursorBlink 1s steps(1) infinite;
-}
-
-@keyframes cursorBlink {
-  0%, 50% { opacity: 1; }
-  50.01%, 100% { opacity: 0; }
-}
-
-.console-controls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 12px;
-}
-
-.console-sim-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px;
-  margin-top: 12px;
-}
-
 .console-btn {
   font-family: var(--mono);
   font-size: 11px;
@@ -998,24 +842,12 @@ h2 {
   border-radius: 7px;
   padding: 7px 10px;
   cursor: pointer;
-  text-align: left;
   transition: background-color 0.2s ease, border-color 0.2s ease;
 }
 
-.console-btn:hover,
-.console-btn.active {
+.console-btn:hover {
   background: rgba(249, 157, 27, 0.16);
   border-color: rgba(249, 157, 27, 0.5);
-}
-
-.console-btn strong {
-  display: block;
-  font-size: 11px;
-}
-
-.console-btn span {
-  font-size: 10px;
-  color: var(--console-muted);
 }
 
 /* ============================================================
@@ -1799,8 +1631,7 @@ footer {
   .status-dot::after,
   .timeline-node.current::after,
   .avatar-ring-outer,
-  .avatar-ring-dashed,
-  .console-cursor {
+  .avatar-ring-dashed {
     animation: none !important;
   }
 
@@ -1858,12 +1689,22 @@ footer {
   }
 
   .dossier-card {
-    flex-direction: column;
-    text-align: center;
+    padding: 26px 20px 22px;
   }
 
-  .console-sim-grid {
-    grid-template-columns: 1fr;
+  .avatar-flip-btn {
+    width: 204px;
+    height: 204px;
+  }
+
+  .avatar-flip-scene {
+    width: 186px;
+    height: 186px;
+  }
+
+  .avatar-status-badge {
+    right: 14px;
+    bottom: 14px;
   }
 
   .contact-banner {

@@ -16,9 +16,9 @@ export const profile = {
   github: 'https://github.com/anmol-chhetri-G',
   linkedin: 'https://www.linkedin.com/in/anmol-chhetri-01408833a/',
   currently: {
-    label: 'SOC Assignment',
-    line1: 'Security Analyst · Cybanext',
-    line2: 'Splunk · Elastic · Wazuh',
+    label: 'Current Focus',
+    line1: 'Blue Team & SOC Operations',
+    line2: 'Cybanext Alumni · Splunk · Elastic · Wazuh',
   },
   metrics: [
     { value: '<10ms', label: 'packet detection' },
@@ -62,9 +62,9 @@ export const profile = {
       role: 'Security Analyst',
       org: 'Cybanext Technologies',
       type: 'Internship',
-      period: 'Sep 2026 – Present',
+      period: 'Aug 2026 – Nov 2026',
       location: 'Remote',
-      current: true,
+      current: false,
       points: [
         'Conducted deep-dive incident analysis and alert triaging within SIEM platforms (Splunk, Elastic, Wazuh) to identify, investigate, and mitigate security threats in real time.',
         'Monitored network traffic and system logs to detect unauthorized access, anomalies, and potential breaches for rapid incident containment.',

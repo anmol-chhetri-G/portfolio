@@ -77,13 +77,7 @@ export default function App() {
       <Routes>
         <Route
           path="/"
-          element={
-            <Home
-              onToast={notify}
-              onReplayLoader={replayLoader}
-              ready={!loaderOpen}
-            />
-          }
+          element={<Home onToast={notify} ready={!loaderOpen} />}
         />
         <Route path="/projects/:slug" element={<ProjectDetail onToast={notify} />} />
         <Route path="*" element={<NotFound />} />

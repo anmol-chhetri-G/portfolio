@@ -2,12 +2,11 @@ import { useEffect, useState } from 'react'
 import { profile } from '../data/portfolio'
 import { copyToClipboard } from '../utils/clipboard'
 import AvatarFlip from './AvatarFlip'
-import IdsConsole from './IdsConsole'
 import NetworkCanvas from './NetworkCanvas'
 
 const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&'
 
-export default function Hero({ onToast, onReplayLoader, ready = true }) {
+export default function Hero({ onToast, ready = true }) {
   const [displayName, setDisplayName] = useState(profile.name)
 
   // One-shot text-scramble decode once boot overlay clears (disabled under reduced motion).
@@ -117,7 +116,6 @@ export default function Hero({ onToast, onReplayLoader, ready = true }) {
 
           <div className="hero-right">
             <AvatarFlip />
-            <IdsConsole onReplayLoader={onReplayLoader} />
           </div>
         </div>
       </div>

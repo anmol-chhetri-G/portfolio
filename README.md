@@ -1,6 +1,6 @@
 # Portfolio — Anmol Singh Chhetri, Security Analyst
 
-React 19 + Vite 8 single-page cybersecurity portfolio deployed on **Cloudflare Workers Static Assets** (`anmolsinghchhetri.com.np`). Built around the **Tyrian & Amber** visual system (`#081622` / `#12354E` navy base, `#F99D1B` signal amber accent, `#F4EEE0` chalk text) with a dark default, persisted light/dark toggle, self-hosted variable `.woff2` fonts, animated character ring, interactive SOC/IDS console, Talonflame boot loader, and a pure-CSS 3D rolling-cube 404 stage.
+React 19 + Vite 8 single-page Blue Team portfolio deployed on **Cloudflare Workers Static Assets** (`anmolsinghchhetri.com.np`). Built around the **Tyrian & Amber** visual system (`#081622` / `#12354E` navy base, `#F99D1B` signal amber accent, `#F4EEE0` chalk text) with a dark default, persisted light/dark toggle, self-hosted variable `.woff2` fonts, Snapchat-style 3D flip portrait medallion, Talonflame boot loader, and a pure-CSS 3D rolling-cube 404 stage.
 
 ## Edit your content
 
@@ -17,7 +17,7 @@ npm run dev        # http://localhost:5173
 
 ## Verify before deploying
 
-`scripts/verify.mjs` runs headless Chromium checks against the Cloudflare Workers local preview (`:8787` by default), validating the static `13×13` grid, Talonflame boot sequence, dark/light theme persistence, IDS console simulator, project filters, case-study diagrams, 3D 404 cube, `375×812` mobile drawer/overflow, `_headers` security policy, HTTP `/og-image.jpg`, and SEO metadata:
+`scripts/verify.mjs` runs headless Chromium checks against the Cloudflare Workers local preview (`:8787` by default), validating the static `13×13` grid, Talonflame boot sequence, 3D portrait flip & sticky hold, dark/light theme persistence, project filters, case-study diagrams, 3D 404 cube, `375×812` mobile drawer/overflow, `_headers` security policy, HTTP `/og-image.jpg`, and SEO metadata:
 
 ```bash
 npm run lint

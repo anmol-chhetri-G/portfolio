@@ -150,14 +150,6 @@ try {
   )
   await page.click('.theme-toggle')
 
-  await page.click('button.sim-tab:has-text("IDS Sim")')
-  await page.click('button.console-btn:has-text("SSH Brute")')
-  const idsText = await page.textContent('.console-screen')
-  check(
-    'IDS simulator responds to attack scenario triggers',
-    idsText?.includes('SSH_BRUTE_FORCE_THRESHOLD') ?? false,
-  )
-
   await page.click('[aria-label="Filter projects"] button:has-text("Network IDS")')
   const filteredCount = await page.locator('.project').count()
   check('project category filter narrows rendered cards', filteredCount === 1, `${filteredCount} card`)
@@ -172,15 +164,17 @@ try {
 
   const content = await page.evaluate(() => ({
     jobs: [...document.querySelectorAll('#experience .job h3')].map((h) => h.textContent),
+    periods: [...document.querySelectorAll('#experience .job-period')].map((s) => s.textContent),
     certLinks: [...document.querySelectorAll('.cert-list li a')].map((a) => a.href),
     tinkering: [...document.querySelectorAll('.tinker-list li a')].map((a) => a.href),
   }))
   check(
-    'experience timeline lists both roles',
+    'experience timeline lists completed Cybanext role and ongoing research',
     content.jobs.length === 2 &&
       content.jobs[0] === 'Security Analyst' &&
+      content.periods[0] === 'Aug 2026 – Nov 2026' &&
       content.jobs[1] === 'Security Researcher',
-    content.jobs.join(' | '),
+    `${content.jobs[0]} (${content.periods[0]}) | ${content.jobs[1]}`,
   )
   check(
     'certifications link to all three verifiable credentials',
