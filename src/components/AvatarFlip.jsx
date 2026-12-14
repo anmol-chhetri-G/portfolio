@@ -6,9 +6,9 @@ import { profile } from '../data/portfolio'
 const HOLD_AFTER_LEAVE_MS = 3200
 
 /**
- * Hacker-HUD rotating reticle + Snapchat-style 3D flip portrait medallion:
- * Shows zoomed real photo by default; flips on hover/tap to animated character
- * and holds for ~3.2s even after cursor leaves.
+ * Multi-ring Futuristic UI (FUI) rotating HUD + Snapchat-style 3D flip portrait:
+ * 5 concentric counter-rotating SVG rings around the zoomed real photo;
+ * hovering/tapping flips to the animated character and holds ~3.2s on leave.
  */
 export default function AvatarFlip() {
   const [flipped, setFlipped] = useState(false)
@@ -71,77 +71,169 @@ export default function AvatarFlip() {
           aria-pressed={flipped}
           aria-label={`Portrait of ${profile.name} — hover or tap to flip between photo and animated character`}
         >
-          {/* Outer rotating radar azimuth + segmented targeting arcs */}
+          {/* Ring 1: Outermost micro-tick scale + outer orbital sweep arcs */}
           <svg
-            className="hud-ring-outer"
-            viewBox="0 0 260 260"
+            className="fui-ring fui-ring--outermost"
+            viewBox="0 0 320 320"
             fill="none"
             aria-hidden="true"
           >
             <circle
-              cx="130"
-              cy="130"
-              r="124"
-              stroke="var(--accent)"
-              strokeOpacity="0.32"
-              strokeWidth="1.5"
-              strokeDasharray="2 9"
-            />
-            <circle
-              cx="130"
-              cy="130"
-              r="118"
-              stroke="var(--accent)"
-              strokeWidth="2.5"
-              strokeLinecap="butt"
-              strokeDasharray="62 28 14 48 42 36"
-            />
-            <circle
-              cx="130"
-              cy="130"
-              r="118"
-              stroke="var(--accent-2)"
-              strokeOpacity="0.65"
-              strokeWidth="2"
-              strokeDasharray="18 140 24 140"
-              strokeDashoffset="44"
-            />
-            {/* Cardinal targeting notches */}
-            <path
-              d="M130 2 V12 M130 248 V258 M2 130 H12 M248 130 H258"
-              stroke="var(--accent)"
-              strokeWidth="2"
-            />
-          </svg>
-
-          {/* Inner counter-rotating lock reticle */}
-          <svg
-            className="hud-ring-inner"
-            viewBox="0 0 240 240"
-            fill="none"
-            aria-hidden="true"
-          >
-            <circle
-              cx="120"
-              cy="120"
-              r="112"
-              stroke="var(--accent-2)"
+              cx="160"
+              cy="160"
+              r="155"
+              stroke="var(--fui-ink)"
               strokeOpacity="0.45"
-              strokeWidth="1"
-              strokeDasharray="4 6"
+              strokeWidth="2.5"
+              strokeDasharray="1.4 4.6"
             />
             <circle
-              cx="120"
-              cy="120"
-              r="112"
-              stroke="var(--accent)"
-              strokeWidth="2.5"
-              strokeDasharray="26 150 26 150"
+              cx="160"
+              cy="160"
+              r="150"
+              stroke="var(--fui-ink)"
+              strokeOpacity="0.85"
+              strokeWidth="2"
+              strokeDasharray="82 154 58 175"
             />
           </svg>
 
-          <span className="hud-crosshair hud-crosshair--tl" aria-hidden="true" />
-          <span className="hud-crosshair hud-crosshair--br" aria-hidden="true" />
+          {/* Ring 2: Structural ring + heavy accent arcs + cardinal notches */}
+          <svg
+            className="hud-ring-outer fui-ring"
+            viewBox="0 0 320 320"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle
+              cx="160"
+              cy="160"
+              r="143"
+              stroke="var(--fui-ink)"
+              strokeOpacity="0.45"
+              strokeWidth="1.2"
+            />
+            <circle
+              cx="160"
+              cy="160"
+              r="143"
+              stroke="var(--accent)"
+              strokeWidth="3.2"
+              strokeDasharray="96 130 62 160"
+            />
+            <path
+              d="M160 11 V23 M160 297 V309 M11 160 H23 M297 160 H309"
+              stroke="var(--fui-ink)"
+              strokeWidth="2"
+            />
+          </svg>
+
+          {/* Ring 3: Heavy FUI sector gauge + segmented telemetry blocks + micro ruler */}
+          <svg
+            className="hud-ring-inner fui-ring"
+            viewBox="0 0 320 320"
+            fill="none"
+            aria-hidden="true"
+          >
+            {/* Thick solid curved sector bars */}
+            <circle
+              cx="160"
+              cy="160"
+              r="133"
+              stroke="var(--fui-ink)"
+              strokeWidth="8"
+              strokeDasharray="128 290 128 290"
+            />
+            {/* Segmented equalizer blocks */}
+            <circle
+              cx="160"
+              cy="160"
+              r="133"
+              stroke="var(--accent)"
+              strokeOpacity="0.72"
+              strokeWidth="8"
+              strokeDasharray="6 6"
+              strokeDashoffset="-142"
+            />
+            {/* Fine dense telemetry tick band */}
+            <circle
+              cx="160"
+              cy="160"
+              r="133"
+              stroke="var(--accent-2)"
+              strokeOpacity="0.75"
+              strokeWidth="5"
+              strokeDasharray="1.8 3.4"
+              strokeDashoffset="148"
+            />
+          </svg>
+
+          {/* Ring 4: Calibration scale + 4 orbital reticle target nodes */}
+          <svg
+            className="fui-ring fui-ring--cal"
+            viewBox="0 0 320 320"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle
+              cx="160"
+              cy="160"
+              r="122"
+              stroke="var(--fui-ink)"
+              strokeOpacity="0.38"
+              strokeWidth="1"
+            />
+            <circle
+              cx="160"
+              cy="160"
+              r="122"
+              stroke="var(--fui-ink)"
+              strokeOpacity="0.7"
+              strokeWidth="4"
+              strokeDasharray="1.3 8.2"
+            />
+            {/* 4 orbital target lock nodes at 45°, 135°, 225°, 315° */}
+            <g stroke="var(--accent)" strokeWidth="1.4">
+              <line x1="246" y1="74" x2="237" y2="83" />
+              <circle cx="246" cy="74" r="4" fill="var(--bg)" />
+              <circle cx="246" cy="74" r="1.4" fill="var(--accent)" stroke="none" />
+
+              <line x1="246" y1="246" x2="237" y2="237" />
+              <circle cx="246" cy="246" r="4" fill="var(--bg)" />
+              <circle cx="246" cy="246" r="1.4" fill="var(--accent)" stroke="none" />
+
+              <line x1="74" y1="246" x2="83" y2="237" />
+              <circle cx="74" cy="246" r="4" fill="var(--bg)" />
+              <circle cx="74" cy="246" r="1.4" fill="var(--accent)" stroke="none" />
+
+              <line x1="74" y1="74" x2="83" y2="83" />
+              <circle cx="74" cy="74" r="4" fill="var(--bg)" />
+              <circle cx="74" cy="74" r="1.4" fill="var(--accent)" stroke="none" />
+            </g>
+          </svg>
+
+          {/* Ring 5: Innermost portrait lock bezel + reticle notches */}
+          <svg
+            className="fui-ring fui-ring--bezel"
+            viewBox="0 0 320 320"
+            fill="none"
+            aria-hidden="true"
+          >
+            <circle
+              cx="160"
+              cy="160"
+              r="114"
+              stroke="var(--accent-2)"
+              strokeOpacity="0.6"
+              strokeWidth="1.2"
+              strokeDasharray="48 16 14 22"
+            />
+            <path
+              d="M160 42 V50 M160 270 V278 M42 160 H50 M270 160 H278"
+              stroke="var(--accent)"
+              strokeWidth="2"
+            />
+          </svg>
 
           <span className="avatar-flip-scene">
             <span className="avatar-flip-inner">
