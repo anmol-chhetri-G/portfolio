@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://portfolio.anmolsinghchetri34.workers.dev/sitemap.xml
+Sitemap: https://anmolsinghchhetri.com.np/sitemap.xml

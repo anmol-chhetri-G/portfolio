@@ -6,16 +6,11 @@ export default function About() {
       <div className="shell">
         <div className="kicker">01 · about</div>
         <h2>Blue team core, red team curiosity.</h2>
+
         <div className="about-grid">
           <div>
             <p>{profile.summary}</p>
-            <p>
-              Currently pursuing a BSc (Hons) in Ethical Hacking and
-              Cybersecurity at Softwarica College in partnership with Coventry
-              University. I learn by building — intrusion detectors,
-              steganography tools, and offensive security projects that teach
-              me exactly what defenders are up against.
-            </p>
+            <p>{profile.aboutExtra}</p>
           </div>
           <div className="meta">
             {profile.education.map((entry) => (
@@ -30,11 +25,27 @@ export default function About() {
               <span>Location</span>
               {profile.location}
             </div>
-            <div>
-              <span>Phone</span>
-              {profile.phone}
-            </div>
           </div>
+        </div>
+
+        <div className="method-grid">
+          {profile.methodology.map((item) => (
+            <article className="card method-card" key={item.num}>
+              <div className="method-top">
+                <span className="method-badge">{item.badge}</span>
+                <span className="method-num">{item.num}</span>
+              </div>
+              <h3>{item.title}</h3>
+              <p>{item.body}</p>
+              <div className="tags">
+                {item.tags.map((tag) => (
+                  <span className="tag" key={tag}>
+                    {tag}
+                  </span>
+                ))}
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>

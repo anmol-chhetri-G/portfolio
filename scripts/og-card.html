@@ -1,81 +1,169 @@
 <!doctype html>
-<!-- Build-time only: screenshot this at 1200x630 to regenerate public/og-image.png.
+<!-- Build-time only: screenshot at 1200x630 to regenerate public/og-image.jpg.
      Not linked from the site; never shipped in dist/. -->
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=JetBrains+Mono:wght@400;700&display=swap"
-      rel="stylesheet"
-    />
     <style>
+      @font-face {
+        font-family: 'Space Grotesk';
+        font-style: normal;
+        font-weight: 400 700;
+        src: url('../public/fonts/space-grotesk-latin.woff2') format('woff2-variations');
+      }
+      @font-face {
+        font-family: 'Inter';
+        font-style: normal;
+        font-weight: 400 700;
+        src: url('../public/fonts/inter-latin.woff2') format('woff2-variations');
+      }
+      @font-face {
+        font-family: 'JetBrains Mono';
+        font-style: normal;
+        font-weight: 400 700;
+        src: url('../public/fonts/jetbrains-mono-latin.woff2') format('woff2-variations');
+      }
       * { margin: 0; padding: 0; box-sizing: border-box; }
       body {
         width: 1200px;
         height: 630px;
         display: flex;
         align-items: center;
-        font-family: 'Space Grotesk', system-ui, sans-serif;
-        color: #0f172a;
+        justify-content: space-between;
+        padding: 56px 72px;
+        font-family: 'Inter', system-ui, sans-serif;
+        color: #F4EEE0;
         background:
-          radial-gradient(600px 420px at 8% 15%, rgba(99, 102, 241, 0.14), transparent 60%),
-          radial-gradient(700px 500px at 95% 85%, rgba(168, 85, 247, 0.12), transparent 60%),
-          #ffffff;
+          radial-gradient(640px 440px at 82% 45%, rgba(249, 157, 27, 0.20), transparent 65%),
+          radial-gradient(520px 380px at 14% 16%, rgba(76, 201, 240, 0.12), transparent 60%),
+          linear-gradient(135deg, #081622 0%, #0A1C2B 55%, #12354E 100%);
+        position: relative;
         overflow: hidden;
       }
-      .copy { padding: 0 40px 0 96px; flex: 1; }
-      .eyebrow {
+      body::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background-image:
+          linear-gradient(to right, rgba(244, 238, 224, 0.04) 1px, transparent 1px),
+          linear-gradient(to bottom, rgba(244, 238, 224, 0.04) 1px, transparent 1px);
+        background-size: 40px 40px;
+      }
+      .copy {
+        position: relative;
+        z-index: 1;
+        max-width: 680px;
+      }
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 16px;
+        border-radius: 999px;
+        background: rgba(18, 53, 78, 0.9);
+        border: 1px solid rgba(249, 157, 27, 0.35);
         font-family: 'JetBrains Mono', monospace;
-        font-size: 22px;
-        color: #5b6478;
-        margin-bottom: 16px;
+        font-size: 16px;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #F4EEE0;
+        margin-bottom: 24px;
+      }
+      .dot {
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: #34D399;
+        box-shadow: 0 0 12px #34D399;
       }
       h1 {
-        font-size: 104px;
-        line-height: 1.02;
+        font-family: 'Space Grotesk', system-ui, sans-serif;
+        font-size: 74px;
+        line-height: 0.98;
         letter-spacing: -0.03em;
+        font-weight: 700;
       }
       h1 span {
-        background: linear-gradient(120deg, #4f46e5 20%, #7c3aed 85%);
-        -webkit-background-clip: text;
-        background-clip: text;
-        color: transparent;
+        color: #F99D1B;
       }
       .role {
         margin-top: 20px;
         font-family: 'JetBrains Mono', monospace;
-        font-size: 22px;
-        letter-spacing: 0.22em;
+        font-size: 20px;
+        letter-spacing: 0.14em;
         text-transform: uppercase;
-        color: #4338ca;
+        color: #93ADC2;
       }
       .tags {
         margin-top: 28px;
         display: flex;
+        flex-wrap: wrap;
         gap: 12px;
         font-family: 'JetBrains Mono', monospace;
-        font-size: 20px;
-        color: #0f172a;
+        font-size: 16px;
       }
       .tags span {
-        background: #eef0ff;
-        border-radius: 6px;
-        padding: 8px 16px;
+        background: #12354E;
+        border: 1px solid #24506F;
+        color: #F4EEE0;
+        border-radius: 8px;
+        padding: 9px 15px;
       }
-      .photo {
-        width: 420px;
-        height: 630px;
+      .tags span.accent {
+        background: #F99D1B;
+        border-color: #F99D1B;
+        color: #081622;
+        font-weight: 700;
+      }
+      .domain {
+        margin-top: 28px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 17px;
+        color: #4CC9F0;
+      }
+      .avatar-wrap {
+        position: relative;
+        z-index: 1;
+        width: 340px;
+        height: 340px;
+        border-radius: 50%;
+        padding: 12px;
+        background: conic-gradient(from 40deg, #F99D1B 0deg 140deg, rgba(76, 201, 240, 0.5) 140deg 220deg, #F99D1B 220deg 360deg);
+        box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 48px rgba(249, 157, 27, 0.25);
+        flex-shrink: 0;
+      }
+      .avatar-inner {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
+        padding: 8px;
+        background: #081622;
+      }
+      .avatar-inner img {
+        width: 100%;
+        height: 100%;
+        border-radius: 50%;
         object-fit: cover;
+        display: block;
       }
     </style>
   </head>
   <body>
     <div class="copy">
-      <p class="eyebrow">Hello, I&apos;m</p>
+      <div class="pill"><span class="dot"></span>Open to SOC Roles · Security Analyst</div>
       <h1>Anmol Singh <span>Chhetri</span></h1>
-      <p class="role">Cybersecurity</p>
-      <div class="tags"><span>SIEM triage</span><span>Splunk</span><span>Python</span></div>
+      <p class="role">Blue Team Core · Red Team Curiosity</p>
+      <div class="tags">
+        <span class="accent">&lt;10ms detection</span>
+        <span>−40% false positives</span>
+        <span>Splunk · Elastic · Wazuh</span>
+      </div>
+      <div class="domain">anmolsinghchhetri.com.np</div>
     </div>
-    <img class="photo" src="../src/assets/profile.jpg" alt="" />
+    <div class="avatar-wrap">
+      <div class="avatar-inner">
+        <img src="../src/assets/avatar-character.jpg" alt="" />
+      </div>
+    </div>
   </body>
 </html>

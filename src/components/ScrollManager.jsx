@@ -2,20 +2,23 @@ import { useEffect } from 'react'
 import { useLocation } from 'react-router-dom'
 
 /**
- * Two jobs on every navigation:
- * 1. Scroll position — a hash (/#about) scrolls that section into view,
- *    a fresh route starts at the top.
- * 2. Scroll reveal — one-shot IntersectionObserver that adds `.in` to
- *    `[data-reveal]` sections as they enter the viewport.
+ * Handles hash/top scrolling (respecting reduced-motion) and one-shot
+ * IntersectionObserver section reveals.
  */
 export default function ScrollManager() {
   const { pathname, hash, key } = useLocation()
 
   useEffect(() => {
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+
     if (hash) {
-      const target = document.querySelector(hash)
+      const id = decodeURIComponent(hash.slice(1))
+      const target = id ? document.getElementById(id) : null
       if (target) {
-        target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+        target.scrollIntoView({
+          behavior: reducedMotion ? 'auto' : 'smooth',
+          block: 'start',
+        })
         return
       }
     }
@@ -32,7 +35,7 @@ export default function ScrollManager() {
           }
         }
       },
-      { threshold: 0.15 },
+      { threshold: 0.05 },
     )
     document
       .querySelectorAll('[data-reveal]:not(.in)')

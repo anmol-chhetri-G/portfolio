@@ -1,28 +1,18 @@
 /**
  * Verification for the portfolio.
  *
- * One server is needed (already in package.json scripts):
- *   npm run build && npm run preview &   # production build -> http://127.0.0.1:4173
- *   node scripts/verify.mjs
+ * Run against local Wrangler dev preview (default :8787):
+ *   npm run preview &
+ *   npm run verify
  *
- * Needs `npm i -D playwright` (`npx playwright install chromium` for the
- * bundled build). No full Chromium required — the grid is static, so nothing
- * depends on requestAnimationFrame.
- *
- * What it checks:
- *  A. Production page: grid renders 13x13, hero/projects copy, no console errors.
- *  B. The dot grid is static (no animation, no toggle) and scroll reveal
- *     activates sections; experience, verified certifications, hobby repos.
- *  C. SPA routing: deep links render, unknown slugs/routes are friendly.
- *  D. dist/ has no _redirects file (Cloudflare Workers rejects the Pages-style
- *     `/* /index.html 200` splat as an infinite loop — SPA fallback comes from
- *     `not_found_handling: "single-page-application"` in wrangler.jsonc
- *     instead), and the SEO files (robots.txt, sitemap.xml, og-image.jpg) ship.
+ * Or specify a custom server URL:
+ *   BASE_URL=http://127.0.0.1:4173 npm run verify
  */
 import { chromium } from 'playwright'
-import { readFile } from 'node:fs/promises'
+import { access, readFile } from 'node:fs/promises'
 
-const PREVIEW = process.env.BASE_URL ?? 'http://127.0.0.1:4173'
+const PREVIEW = process.env.BASE_URL ?? 'http://127.0.0.1:8787'
+const DOMAIN = 'https://anmolsinghchhetri.com.np'
 const COLS = 13
 const ROWS = 13
 const COUNT = COLS * ROWS
@@ -33,31 +23,60 @@ function check(name, pass, detail = '') {
   console.log(`${pass ? 'PASS' : 'FAIL'}  ${name}${detail ? ` — ${detail}` : ''}`)
 }
 
+async function launchBrowser() {
+  if (process.env.CHROMIUM_PATH) {
+    return chromium.launch({ executablePath: process.env.CHROMIUM_PATH })
+  }
+  try {
+    return await chromium.launch()
+  } catch (err) {
+    for (const candidate of ['/usr/sbin/chromium', '/usr/bin/chromium', '/usr/bin/google-chrome']) {
+      let exists = false
+      try {
+        await access(candidate)
+        exists = true
+      } catch {
+        exists = false
+      }
+      if (exists) {
+        return chromium.launch({ executablePath: candidate })
+      }
+    }
+    throw err
+  }
+}
+
 const readTransforms = (page) =>
   page.evaluate(() => [...document.querySelectorAll('.dot')].map((d) => d.style.transform))
 
-const browser = await chromium.launch()
+const browser = await launchBrowser()
 
 try {
-  // ---- A. Production page --------------------------------------------------
+  // ---- A. Production home page & Talonflame boot ---------------------------
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } })
   const errors = []
-  page.on('pageerror', (e) => errors.push(e.message))
-  page.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
+  page.on('pageerror', (e) => errors.push(`home pageerror: ${e.message}`))
+  page.on('console', (m) => m.type() === 'error' && errors.push(`home console: ${m.text()}`))
 
   await page.goto(`${PREVIEW}/`, { waitUntil: 'networkidle' })
+  await page.waitForSelector('.talon-loader', { state: 'detached', timeout: 4000 })
+  // Allow the post-boot hero name scramble (~450ms) to finish settling.
+  await page.waitForTimeout(650)
 
   const shape = await page.evaluate(() => {
     const dots = [...document.querySelectorAll('.dot')]
     const grid = document.querySelector('.dot-grid')
+    const avatar = document.querySelector('.avatar-frame img')
     return {
       count: dots.length,
       columns: getComputedStyle(grid).gridTemplateColumns.split(' ').length,
       rows: new Set(dots.map((d) => Math.round(d.getBoundingClientRect().top))).size,
       fixed: getComputedStyle(grid).position === 'fixed',
       heading: document.querySelector('h1')?.textContent,
-      photo: document.querySelector('.arch img')?.getAttribute('src'),
+      avatarSrc: avatar?.getAttribute('src') ?? '',
+      avatarLoaded: Boolean(avatar && avatar.complete && avatar.naturalWidth > 0),
       projects: [...document.querySelectorAll('.project h3')].map((h) => h.textContent),
+      theme: document.documentElement.getAttribute('data-theme'),
     }
   })
 
@@ -68,36 +87,58 @@ try {
     `${shape.columns} cols x ${shape.rows} rows`,
   )
   check('grid is a fixed fullscreen backdrop', shape.fixed, 'position: fixed')
-  check('hero renders the headline', shape.heading === 'Anmol Singh Chhetri', `h1 "${shape.heading}"`)
+  check('defaults to dark Midnight Tyrian theme', shape.theme === 'dark', `theme="${shape.theme}"`)
+  check('hero settles to exact headline', shape.heading === 'Anmol Singh Chhetri', `h1 "${shape.heading}"`)
   check(
-    'hero shows the profile photo',
-    typeof shape.photo === 'string' && shape.photo.includes('profile'),
-    shape.photo,
+    'hero character portrait loads with natural dimensions',
+    shape.avatarSrc.includes('avatar') && shape.avatarLoaded,
+    shape.avatarSrc,
   )
   check(
-    'four projects render',
+    'four projects render with recruiter-safe naming',
     shape.projects.length === 4 &&
-      shape.projects[0] === 'Network Intrusion Detection System',
+      shape.projects[0] === 'Network Intrusion Detection System' &&
+      shape.projects.includes('Input-Event Logger (Educational)'),
     shape.projects.join(' | '),
   )
 
-  // ---- B. Static grid, reveal, content --------------------------------------
+  // ---- B. Static grid, interactive controls, theme toggle, reveal ----------
   const first = await readTransforms(page)
-  await page.waitForTimeout(1200)
+  await page.waitForTimeout(900)
   const second = await readTransforms(page)
   check(
     'dot grid is static (no animation)',
     first.length === COUNT && first.every((t, i) => t === second[i]),
-    `${first.length} dots, none changed over 1200ms`,
+    `${first.length} dots static`,
   )
 
-  const toggleCount = await page.evaluate(
-    () => document.querySelectorAll('.motion-toggle').length,
+  await page.click('.theme-toggle')
+  const toggledTheme = await page.evaluate(() => ({
+    attr: document.documentElement.getAttribute('data-theme'),
+    saved: localStorage.getItem('asc_theme_mode'),
+  }))
+  check(
+    'theme toggle switches to light mode and persists',
+    toggledTheme.attr === 'light' && toggledTheme.saved === 'light',
+    `theme="${toggledTheme.attr}"`,
   )
-  check('no motion toggle rendered', toggleCount === 0)
+  await page.click('.theme-toggle')
+
+  await page.click('button.sim-tab:has-text("IDS Sim")')
+  await page.click('button.console-btn:has-text("SSH Brute")')
+  const idsText = await page.textContent('.console-screen')
+  check(
+    'IDS simulator responds to attack scenario triggers',
+    idsText?.includes('SSH_BRUTE_FORCE_THRESHOLD') ?? false,
+  )
+
+  await page.click('[aria-label="Filter projects"] button:has-text("Network")')
+  const filteredCount = await page.locator('.project').count()
+  check('project category filter narrows rendered cards', filteredCount === 1, `${filteredCount} card`)
+  await page.click('[aria-label="Filter projects"] button:has-text("All")')
 
   await page.evaluate(() => document.querySelector('#experience').scrollIntoView({ block: 'start' }))
-  await page.waitForTimeout(1000)
+  await page.waitForTimeout(700)
   const revealed = await page.evaluate(() =>
     document.querySelector('#experience').classList.contains('in'),
   )
@@ -109,17 +150,18 @@ try {
     tinkering: [...document.querySelectorAll('.tinker-list li a')].map((a) => a.href),
   }))
   check(
-    'experience section lists both roles',
+    'experience timeline lists both roles',
     content.jobs.length === 2 &&
-      content.jobs[0] === 'Security Operations Center Analyst' &&
+      content.jobs[0] === 'Security Analyst' &&
       content.jobs[1] === 'Security Researcher',
     content.jobs.join(' | '),
   )
   check(
-    'certifications link to verifiable credentials',
+    'certifications link to all three verifiable credentials',
     content.certLinks.some((h) => h.includes('hackviser.com/verify')) &&
-      content.certLinks.some((h) => h.includes('labs.cyberwarfare.live/credential')),
-    `${content.certLinks.length} verified of 5 listed`,
+      content.certLinks.some((h) => h.includes('labs.cyberwarfare.live/credential')) &&
+      content.certLinks.some((h) => h.includes('infoseclabs.io/verify')),
+    `${content.certLinks.length} verified certs`,
   )
   check(
     'tinkering row links both hobby repos',
@@ -128,40 +170,75 @@ try {
     content.tinkering.join(' | '),
   )
 
-  // ---- C. SPA routing ------------------------------------------------------
-  const deep = await browser.newPage()
+  // ---- C. SPA routing & 3D 404 cube ----------------------------------------
+  const deep = await browser.newPage({ viewport: { width: 1280, height: 900 } })
+  deep.on('pageerror', (e) => errors.push(`deep pageerror: ${e.message}`))
+  deep.on('console', (m) => m.type() === 'error' && errors.push(`deep console: ${m.text()}`))
+
   const res = await deep.goto(`${PREVIEW}/projects/network-ids`, { waitUntil: 'networkidle' })
+  await deep.waitForSelector('.talon-loader', { state: 'detached', timeout: 4000 })
   const deepState = await deep.evaluate(() => ({
+    title: document.title,
     h1: document.querySelector('h1')?.textContent,
-    mounted: (document.getElementById('root')?.children.length ?? 0) > 0,
+    archSteps: document.querySelectorAll('.arch-step').length,
+    hasSnippet: Boolean(document.querySelector('.code-panel pre code')?.textContent),
     repo: document.querySelector('.detail .cta-row a')?.href ?? '',
   }))
   check('deep link responds 200', res.status() === 200, `HTTP ${res.status()}`)
   check(
-    'deep link renders the project page',
-    deepState.mounted && deepState.h1 === 'Network Intrusion Detection System',
-    `h1 "${deepState.h1}"`,
+    'case-study page updates title and renders architecture + snippet',
+    deepState.h1 === 'Network Intrusion Detection System' &&
+      deepState.title.includes('Network Intrusion Detection System') &&
+      deepState.archSteps === 4 &&
+      deepState.hasSnippet,
+    `title="${deepState.title}"`,
   )
   check(
     'project page links the source repo',
-    deepState.repo ===
-      'https://github.com/anmol-chhetri-G/python-intrusion-detection-system',
+    deepState.repo === 'https://github.com/anmol-chhetri-G/python-intrusion-detection-system',
     deepState.repo,
   )
 
   await deep.goto(`${PREVIEW}/projects/nope`, { waitUntil: 'networkidle' })
-  const nf = await deep.evaluate(() => document.querySelector('h1')?.textContent)
-  check('unknown slug renders a friendly page', nf === 'Project not found', `h1 "${nf}"`)
+  const nfSlug = await deep.evaluate(() => document.querySelector('h1')?.textContent)
+  check('unknown slug renders a friendly page', nfSlug === 'Project not found', `h1 "${nfSlug}"`)
 
   await deep.goto(`${PREVIEW}/totally/unknown/route`, { waitUntil: 'networkidle' })
-  const nr = await deep.evaluate(() => document.querySelector('h1')?.textContent)
-  check('unknown route renders a friendly page', nr === 'Page not found', `h1 "${nr}"`)
+  const nfRoute = await deep.evaluate(() => ({
+    h1: document.querySelector('h1')?.textContent,
+    cubeWalls: document.querySelectorAll('.nf-wall').length,
+    stamps: document.querySelectorAll('.nf-stamp').length,
+  }))
+  check(
+    'unknown route renders 3D 404 cube and friendly heading',
+    nfRoute.h1 === 'Page not found' && nfRoute.cubeWalls === 6 && nfRoute.stamps === 20,
+    `${nfRoute.cubeWalls} walls, ${nfRoute.stamps} stamps`,
+  )
 
-  // ---- D. Deploy artifacts ---------------------------------------------------
-  // No _redirects may ship: Cloudflare Workers (Static Assets) rejects the
-  // Pages-style `/* /index.html 200` splat as an infinite loop (it matches
-  // /index.html itself). SPA fallback is provided by
-  // `not_found_handling: "single-page-application"` in wrangler.jsonc instead.
+  // ---- D. Mobile viewport 375x812 check ------------------------------------
+  const mobile = await browser.newPage({ viewport: { width: 375, height: 812 } })
+  mobile.on('pageerror', (e) => errors.push(`mobile pageerror: ${e.message}`))
+  mobile.on('console', (m) => m.type() === 'error' && errors.push(`mobile console: ${m.text()}`))
+
+  await mobile.goto(`${PREVIEW}/`, { waitUntil: 'networkidle' })
+  await mobile.waitForSelector('.talon-loader', { state: 'detached', timeout: 4000 })
+  const mobileLayout = await mobile.evaluate(() => ({
+    scrollWidth: document.documentElement.scrollWidth,
+    clientWidth: document.documentElement.clientWidth,
+    burgerVisible: getComputedStyle(document.querySelector('.nav-burger')).display !== 'none',
+  }))
+  check(
+    'mobile 375x812 has zero horizontal overflow and shows drawer toggle',
+    mobileLayout.scrollWidth <= mobileLayout.clientWidth && mobileLayout.burgerVisible,
+    `${mobileLayout.scrollWidth}/${mobileLayout.clientWidth}px`,
+  )
+  await mobile.click('.nav-burger')
+  const drawerOpen = await mobile.evaluate(() =>
+    document.querySelector('#mobile-nav-drawer')?.classList.contains('open'),
+  )
+  check('mobile drawer opens on menu toggle click', Boolean(drawerOpen))
+
+  // ---- E. Deploy artifacts, HTTP OG asset & security headers ---------------
   let redirects = null
   try {
     redirects = await readFile(new URL('../dist/_redirects', import.meta.url), 'utf8')
@@ -169,56 +246,56 @@ try {
     redirects = null
   }
   check(
-    'dist/ has no _redirects (would fail the Workers deploy)',
+    'dist/ has no _redirects (would fail Workers deploy)',
     redirects === null,
-    redirects === null ? 'absent, SPA fallback via wrangler.jsonc' : JSON.stringify(redirects.trim()),
+    redirects === null ? 'absent' : JSON.stringify(redirects.trim()),
   )
 
-  let robots = ''
-  let sitemap = ''
-  try {
-    robots = await readFile(new URL('../dist/robots.txt', import.meta.url), 'utf8')
-    sitemap = await readFile(new URL('../dist/sitemap.xml', import.meta.url), 'utf8')
-  } catch {
-    /* handled by the checks below */
-  }
-  check('dist/robots.txt present', /User-agent: \*/.test(robots), robots.split('\n')[0] ?? '')
+  const headersFile = await readFile(new URL('../dist/_headers', import.meta.url), 'utf8')
+  check(
+    'dist/_headers ships CSP and security headers',
+    headersFile.includes('Content-Security-Policy') &&
+      headersFile.includes('X-Content-Type-Options: nosniff'),
+  )
 
-  // OG social card: real file in dist + meta pointing at it, no placeholders.
-  let ogImage = null
-  try {
-    ogImage = await readFile(new URL('../dist/og-image.jpg', import.meta.url))
-  } catch {
-    ogImage = null
-  }
-  const head = await page.evaluate(() => ({
-    canonical: document.querySelector('link[rel="canonical"]')?.href ?? '',
-    ogUrl: document.querySelector('meta[property="og:url"]')?.content ?? '',
-    ogImage: document.querySelector('meta[property="og:image"]')?.content ?? '',
-  }))
+  const robots = await readFile(new URL('../dist/robots.txt', import.meta.url), 'utf8')
+  const sitemap = await readFile(new URL('../dist/sitemap.xml', import.meta.url), 'utf8')
+  check('dist/robots.txt points to custom domain sitemap', robots.includes(`${DOMAIN}/sitemap.xml`))
   check(
-    'dist/og-image.jpg ships and is a real JPEG',
-    ogImage !== null &&
-      ogImage[0] === 0xff &&
-      ogImage[1] === 0xd8 &&
-      ogImage.length > 10000,
-    ogImage ? `${(ogImage.length / 1024).toFixed(0)} KB JPEG` : 'missing',
-  )
-  check(
-    'canonical + OG tags use the real domain',
-    !/YOUR-DOMAIN/.test(head.canonical + head.ogUrl + head.ogImage) &&
-      head.ogImage.endsWith('/og-image.jpg'),
-    head.canonical,
-  )
-  check(
-    'dist/sitemap.xml lists the project URLs',
+    'dist/sitemap.xml lists all project URLs on custom domain',
     ['network-ids', 'steganography', 'keylogger', 'password-manager'].every((slug) =>
-      sitemap.includes(`/projects/${slug}`),
+      sitemap.includes(`${DOMAIN}/projects/${slug}`),
     ),
     `${(sitemap.match(/<url>/g) ?? []).length} urls`,
   )
 
-  check('production console is clean', errors.length === 0, errors.join(' | '))
+  const ogRes = await fetch(`${PREVIEW}/og-image.jpg`)
+  const ogBytes = new Uint8Array(await ogRes.arrayBuffer())
+  const head = await page.evaluate(() => ({
+    canonical: document.querySelector('link[rel="canonical"]')?.href ?? '',
+    ogUrl: document.querySelector('meta[property="og:url"]')?.content ?? '',
+    ogImage: document.querySelector('meta[property="og:image"]')?.content ?? '',
+    twitterCard: document.querySelector('meta[name="twitter:card"]')?.content ?? '',
+  }))
+  check(
+    'OG image serves over HTTP as a real JPEG',
+    ogRes.ok &&
+      (ogRes.headers.get('content-type') ?? '').includes('image/jpeg') &&
+      ogBytes[0] === 0xff &&
+      ogBytes[1] === 0xd8 &&
+      ogBytes.length > 10000,
+    `${(ogBytes.length / 1024).toFixed(0)} KB HTTP ${ogRes.status}`,
+  )
+  check(
+    'canonical, OG, and Twitter summary_large_image use custom domain',
+    head.canonical === `${DOMAIN}/` &&
+      head.ogUrl === `${DOMAIN}/` &&
+      head.ogImage === `${DOMAIN}/og-image.jpg` &&
+      head.twitterCard === 'summary_large_image',
+    head.canonical,
+  )
+
+  check('production console is clean across all viewports', errors.length === 0, errors.join(' | '))
 } finally {
   await browser.close()
 }

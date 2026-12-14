@@ -6,82 +6,37 @@ on:
       - main
   workflow_dispatch:
 
-# The deploy pulls from the clone that already lives on the runner host, so it
-# never needs to push back to the repo. Read-only is enough.
 permissions:
   contents: read
 
-# Two deploys must never fight over the same working tree.
 concurrency:
   group: deploy-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
   deploy:
-    # This runner was registered with no custom labels (see `svc.sh install`),
-    # so `self-hosted` is the only label it answers to.
-    runs-on: self-hosted
-    timeout-minutes: 30
-
-    # ---------------------------------------------------------------------
-    # Everything tunable lives here. Change these lines, nothing below.
-    # ---------------------------------------------------------------------
-    env:
-      DEPLOY_DIR: /home/anmol/portfolio
-
-      SLEEP_SCRIPT: /home/anmol/portfolio/actions-runner/deploymentsafe_sleep.sh
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
 
     steps:
-      # The runner host has no Node installed (Docker used to supply it).
+      - uses: actions/checkout@v4
+
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
 
-      - name: Preflight
-        run: |
-          set -euo pipefail
+      - name: Install dependencies
+        run: npm ci
 
-          if [ ! -d "$DEPLOY_DIR/.git" ]; then
-            echo "::error::DEPLOY_DIR='$DEPLOY_DIR' is not a git clone."
-            echo "::error::Fix DEPLOY_DIR at the top of this workflow."
-            exit 1
-          fi
-
-          echo "Deploy dir : $DEPLOY_DIR"
-          echo "Host       : $(hostname)"
-          echo "Runner pwd : $PWD"
-          node --version
-
-      - name: Pre-deploy sleep
-        run: |
-          set -euo pipefail
-          if [ -x "$SLEEP_SCRIPT" ]; then
-            echo "Running $SLEEP_SCRIPT"
-            "$SLEEP_SCRIPT"
-          elif [ -f "$SLEEP_SCRIPT" ]; then
-            echo "::error::$SLEEP_SCRIPT exists but is not executable (chmod +x it)."
-            exit 1
-          else
-            echo "::notice::No script at $SLEEP_SCRIPT, skipping."
-          fi
-
-      - name: Pull latest
-        run: |
-          set -euo pipefail
-          cd "$DEPLOY_DIR"
-
-          git fetch --prune origin
-          git checkout "${{ github.ref_name }}"
-          git reset --hard "origin/${{ github.ref_name }}"
-
-          # No `git clean -fd` on purpose: actions-runner/ and its _work/
-          # directory live inside this tree and would be deleted, taking the
-          # running runner service with them.
-          git log --oneline -1
+      - name: Lint
+        run: npm run lint
 
       - name: Build
-        run: |
-          set -euo pipefail
-          cd "$DEPLOY_DIR"
-          npm ci
-          npm run build
+        run: npm run build
+
+      - name: Deploy to Cloudflare Workers
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: npx wrangler deploy

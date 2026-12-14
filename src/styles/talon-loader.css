@@ -1,0 +1,531 @@
+/* ============================================================
+   Talonflame CSS Boot Loader — Flying -> Flame Ignition -> Dash
+   ============================================================ */
+.talon-loader {
+  position: fixed;
+  inset: 0;
+  z-index: 90;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(720px 480px at 50% 45%, rgba(249, 157, 27, 0.16), transparent 65%),
+    #081622;
+  color: #f4eee0;
+  font-family: var(--mono);
+  overflow: hidden;
+  transition: opacity 0.42s ease, visibility 0.42s ease;
+}
+
+.talon-loader.fade-out {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.talon-stage {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  width: min(92vw, 440px);
+}
+
+.talon-speed-lines {
+  position: absolute;
+  inset: -40px -120px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.25s ease;
+}
+
+.talon-loader[data-phase='ignite'] .talon-speed-lines {
+  opacity: 1;
+}
+
+.talon-speed-line {
+  position: absolute;
+  left: 0;
+  height: 2px;
+  width: 140px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, transparent, #f99d1b, #e85a2a);
+  animation: speedStreak 0.35s linear infinite;
+}
+
+.talon-speed-line:nth-child(1) { top: 22%; animation-delay: 0s; }
+.talon-speed-line:nth-child(2) { top: 44%; width: 180px; animation-delay: 0.12s; }
+.talon-speed-line:nth-child(3) { top: 65%; animation-delay: 0.22s; }
+
+@keyframes speedStreak {
+  from { transform: translateX(120vw); opacity: 0; }
+  30% { opacity: 0.9; }
+  to { transform: translateX(-40vw); opacity: 0; }
+}
+
+.talon-flight {
+  position: relative;
+  animation: talonHover 1.4s ease-in-out infinite alternate;
+}
+
+.talon-loader[data-phase='ignite'] .talon-flight {
+  animation: talonIgniteDash 0.62s cubic-bezier(0.55, 0.05, 0.85, 0.25) forwards;
+}
+
+@keyframes talonHover {
+  from { transform: translateY(4px) rotate(-2deg); }
+  to { transform: translateY(-10px) rotate(3deg); }
+}
+
+@keyframes talonIgniteDash {
+  0% { transform: translateX(0) scale(1) rotate(0deg); }
+  22% { transform: translateX(-18px) scale(1.06) rotate(-6deg); }
+  100% { transform: translateX(115vw) translateY(-48px) scale(0.88) rotate(12deg); }
+}
+
+.talon {
+  position: relative;
+  width: 12.5rem;
+  padding-bottom: 3rem;
+  --red: #e85a2a;
+  --gray: #4a5560;
+  --black: #26262e;
+  --cream: #f6f1e7;
+  --yellow: #f5c842;
+  --yel-dk: #d9a62e;
+  --ember: #ffb03a;
+  --wing-from: 10deg;
+  --wing-to: 46deg;
+  --wing-speed: 0.36s;
+  --beak-open: 0.35;
+}
+
+.talon-loader[data-phase='ignite'] .talon {
+  --head-transform: rotate(10deg);
+  --body-transform: scaleX(1.06) scaleY(0.95);
+  --beak-open: 1;
+  --wing-to: 64deg;
+  --wing-speed: 0.16s;
+}
+
+/* Flame Aura behind Talonflame on ignition */
+.talon-flame-aura {
+  position: absolute;
+  left: -3.2rem;
+  top: 2.2rem;
+  width: 11rem;
+  height: 11rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(245, 200, 66, 0.72) 0%, rgba(232, 90, 42, 0.45) 45%, transparent 72%);
+  filter: blur(8px);
+  opacity: 0;
+  transform: scale(0.6);
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  pointer-events: none;
+}
+
+.talon-flame-cone {
+  position: absolute;
+  left: -4.2rem;
+  top: 5.8rem;
+  width: 6.4rem;
+  height: 3.4rem;
+  background: linear-gradient(90deg, transparent, #e85a2a 40%, #f99d1b 75%, #fff3c4);
+  clip-path: polygon(0 50%, 35% 15%, 100% 35%, 100% 65%, 35% 85%);
+  opacity: 0;
+  transform: scaleX(0.4);
+  transform-origin: right center;
+  transition: opacity 0.2s ease, transform 0.25s ease;
+  pointer-events: none;
+}
+
+.talon-loader[data-phase='ignite'] .talon-flame-aura {
+  opacity: 1;
+  transform: scale(1.25);
+  animation: flameFlicker 0.14s ease-in-out infinite alternate;
+}
+
+.talon-loader[data-phase='ignite'] .talon-flame-cone {
+  opacity: 0.95;
+  transform: scaleX(1.35);
+}
+
+@keyframes flameFlicker {
+  from { transform: scale(1.15); }
+  to { transform: scale(1.35); }
+}
+
+.talon::after {
+  content: '';
+  position: absolute;
+  bottom: 0.8rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 56%;
+  height: 1.2rem;
+  border-radius: 100%;
+  background: #000;
+  opacity: 0.35;
+}
+
+.talon-head {
+  position: relative;
+  z-index: 5;
+  width: 9.8rem;
+  height: 8.5rem;
+  margin: 0 auto;
+  transform-origin: center 80%;
+  transform: var(--head-transform, none);
+  transition: transform 0.4s cubic-bezier(0.3, 0, 0.3, 1);
+}
+
+.talon-face {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  background: var(--red);
+  border-radius: 48% 52% 55% 45% / 60% 60% 42% 40%;
+}
+
+.talon-mask {
+  position: absolute;
+  z-index: 1;
+  top: 2.7rem;
+  left: -0.5rem;
+  right: -0.5rem;
+  height: 2.1rem;
+  background: var(--black);
+  border-radius: 40% / 60%;
+}
+
+.talon-eye {
+  position: absolute;
+  z-index: 2;
+  top: 2.95rem;
+  width: 1.45rem;
+  height: 1.55rem;
+  background: var(--cream);
+  border-top: 0.32rem solid var(--black);
+  border-radius: 50% 50% 45% 55%;
+  overflow: hidden;
+  transform-origin: center 70%;
+  animation: talonBlink 4.5s infinite;
+}
+
+.talon-eye::before {
+  content: '';
+  position: absolute;
+  top: 0.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0.78rem;
+  height: 0.78rem;
+  border-radius: 50%;
+  background: var(--black);
+}
+
+.talon-eye::after {
+  content: '';
+  position: absolute;
+  top: 0.35rem;
+  left: 0.44rem;
+  width: 0.25rem;
+  height: 0.25rem;
+  border-radius: 50%;
+  background: var(--cream);
+}
+
+.talon-eye-left { left: 2rem; }
+.talon-eye-right { right: 2rem; }
+
+.talon-beak {
+  position: absolute;
+  z-index: 6;
+  top: 4.55rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 2.2rem;
+  height: 2rem;
+}
+
+.talon-beak-lower {
+  position: absolute;
+  top: 1.05rem;
+  left: 50%;
+  width: 1.25rem;
+  height: 0.85rem;
+  transform: translateX(-50%) scaleY(var(--beak-open));
+  transform-origin: top center;
+  transition: transform 0.2s ease-in-out;
+  background: var(--yel-dk);
+  border-radius: 0 0 60% 60%;
+}
+
+.talon-beak-upper {
+  position: absolute;
+  z-index: 2;
+  width: 2.2rem;
+  height: 1.35rem;
+  background: var(--yellow);
+  border-radius: 50% 50% 60% 60% / 70% 70% 100% 100%;
+}
+
+.talon-beak-upper::after {
+  content: '';
+  position: absolute;
+  bottom: -0.58rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 0.9rem;
+  height: 0.78rem;
+  background: var(--black);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+}
+
+.talon-nape {
+  position: absolute;
+  z-index: 1;
+  top: 3.7rem;
+  width: 2.7rem;
+  height: 2.7rem;
+  background-color: var(--gray);
+  background-image: radial-gradient(var(--cream) 12%, transparent 13%);
+  background-size: 1rem 1rem;
+  border-top-left-radius: 90%;
+  border-bottom-right-radius: 90%;
+  border-top-right-radius: 0.25rem;
+  border-bottom-left-radius: 0.25rem;
+}
+
+.talon-nape-left { left: -1.25rem; transform: rotate(35deg); }
+.talon-nape-right { right: -1.25rem; transform: rotateY(180deg) rotate(35deg); }
+
+.talon-body {
+  position: relative;
+  z-index: 3;
+  width: 7.2rem;
+  height: 8rem;
+  margin: -1.25rem auto 0;
+  transform-origin: center bottom;
+  transform: var(--body-transform, none);
+  transition: transform 0.35s cubic-bezier(0.3, 0, 0.3, 1);
+}
+
+.talon-torso {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  background: var(--red);
+  border-radius: 50% 50% 46% 54% / 62% 62% 40% 40%;
+}
+
+.talon-torso::before {
+  content: '';
+  position: absolute;
+  bottom: -0.45rem;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 86%;
+  height: 62%;
+  background-color: var(--cream);
+  background-image:
+    radial-gradient(var(--gray) 13%, transparent 14%),
+    radial-gradient(var(--gray) 10%, transparent 11%);
+  background-size: 1.2rem 1.2rem, 0.95rem 0.95rem;
+  background-position: 0 0, 0.5rem 0.45rem;
+  border-radius: 50% 50% 45% 45% / 70% 70% 40% 40%;
+}
+
+.talon-wing {
+  position: absolute;
+  z-index: 4;
+  top: 0.35rem;
+  width: 3rem;
+  height: 6.3rem;
+  overflow: hidden;
+  transform-origin: 50% 8%;
+  background-color: var(--gray);
+  background-image:
+    radial-gradient(var(--cream) 13%, transparent 14%),
+    radial-gradient(var(--cream) 10%, transparent 11%);
+  background-size: 1.25rem 1.25rem, 1rem 1rem;
+  background-position: 0 0, 0.5rem 0.45rem;
+  border-radius: 70% 30% 60% 40% / 25% 25% 75% 75%;
+}
+
+.talon-wing::after {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  width: 100%;
+  height: 1.5rem;
+  background: var(--black);
+  border-radius: 0 0 60% 60% / 0 0 90% 90%;
+}
+
+.talon-wing-left {
+  left: -1.5rem;
+  transform: rotate(var(--wing-from));
+  animation: talonWingL var(--wing-speed) ease-in-out infinite alternate;
+}
+
+.talon-wing-right {
+  right: -1.5rem;
+  transform: rotate(calc(-1 * var(--wing-from)));
+  animation: talonWingR var(--wing-speed) ease-in-out infinite alternate;
+}
+
+.talon-tail {
+  position: absolute;
+  z-index: 1;
+  bottom: -2.1rem;
+  left: 50%;
+  width: 4.1rem;
+  height: 3.8rem;
+  transform-origin: top center;
+  animation: talonTailSway 2.4s ease-in-out infinite alternate;
+}
+
+.talon-tail-f {
+  position: absolute;
+  top: 0;
+  width: 1.2rem;
+  height: 3.2rem;
+  transform-origin: top center;
+  background: linear-gradient(
+    180deg,
+    var(--gray) 52%,
+    var(--black) 52% 63%,
+    var(--yellow) 63% 82%,
+    var(--black) 82%
+  );
+  border-radius: 0 0 50% 50% / 0 0 30% 30%;
+}
+
+.talon-tail-f:nth-child(1) { left: 0.45rem; transform: rotate(10deg); }
+.talon-tail-f:nth-child(2) { left: 50%; margin-left: -0.6rem; height: 3.7rem; }
+.talon-tail-f:nth-child(3) { right: 0.45rem; transform: rotate(-10deg); }
+
+.talon-foot {
+  position: absolute;
+  z-index: 2;
+  bottom: -1rem;
+  width: 1.7rem;
+  height: 1.05rem;
+  background: var(--yellow);
+  border-radius: 40% 40% 50% 50%;
+}
+
+.talon-foot::before,
+.talon-foot::after {
+  content: '';
+  position: absolute;
+  bottom: -0.48rem;
+  width: 0.13rem;
+  height: 0.65rem;
+  border-radius: 0.1rem;
+  background: var(--black);
+}
+
+.talon-foot::before { left: 0.35rem; transform: rotate(8deg); }
+.talon-foot::after { right: 0.35rem; transform: rotate(-8deg); }
+.talon-foot-left { left: 1.3rem; }
+.talon-foot-right { right: 1.3rem; }
+
+.talon-ember {
+  position: absolute;
+  z-index: 7;
+  bottom: 5rem;
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 50%;
+  background: var(--ember);
+  box-shadow: 0 0 0.7rem var(--ember);
+  opacity: 0;
+  animation: talonEmberRise 1.8s linear infinite;
+}
+
+.talon-ember:nth-child(1) { left: 10%; --drift: -1.4rem; }
+.talon-ember:nth-child(2) { left: 82%; --drift: 1.2rem; animation-delay: 0.4s; }
+.talon-ember:nth-child(3) { left: 62%; --drift: -0.8rem; animation-delay: 0.9s; }
+.talon-ember:nth-child(4) { left: 28%; --drift: -1.8rem; animation-delay: 1.2s; }
+
+@keyframes talonBlink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  93%, 96% { transform: scaleY(0.08); }
+}
+
+@keyframes talonWingL { to { transform: rotate(var(--wing-to)); } }
+@keyframes talonWingR { to { transform: rotate(calc(-1 * var(--wing-to))); } }
+
+@keyframes talonTailSway {
+  from { transform: translateX(-50%) rotate(-4deg); }
+  to { transform: translateX(-50%) rotate(4deg); }
+}
+
+@keyframes talonEmberRise {
+  0% { transform: translateY(0) scale(1); opacity: 0; }
+  15% { opacity: 0.95; }
+  100% { transform: translateY(-7.5rem) translateX(var(--drift)) scale(0.25); opacity: 0; }
+}
+
+.talon-hud {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.talon-status-row {
+  display: flex;
+  justify-content: space-between;
+  font-size: 12px;
+  color: #93adc2;
+}
+
+.talon-status-row strong {
+  color: #f99d1b;
+}
+
+.talon-progress-track {
+  width: 100%;
+  height: 6px;
+  border-radius: 999px;
+  background: #12354e;
+  border: 1px solid #24506f;
+  overflow: hidden;
+}
+
+.talon-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #f99d1b, #e85a2a);
+  transition: width 0.14s linear;
+}
+
+.talon-skip {
+  align-self: center;
+  margin-top: 6px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: #93adc2;
+  background: rgba(18, 53, 78, 0.7);
+  border: 1px solid #24506f;
+  border-radius: 6px;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.talon-skip:hover {
+  color: #f4eee0;
+  border-color: #f99d1b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .talon-loader,
+  .talon-loader * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
