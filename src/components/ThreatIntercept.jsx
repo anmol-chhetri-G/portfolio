@@ -71,6 +71,23 @@ const TIMINGS = {
   doneMs: 6000,
 }
 
+const FIRST_VISIT_DELAY_MS = 1050
+const ACTIVE_TICK_MS = 1000
+
+const FIRST_VISIT_INTERVALS = [
+  [40_000, 65_000],
+  [90_000, 140_000],
+]
+
+const RETURN_VISIT_INTERVALS = [
+  [30_000, 50_000],
+  [85_000, 130_000],
+]
+
+function randomInRange(min, max) {
+  return min + Math.floor(Math.random() * (max - min + 1))
+}
+
 function hasSeenInitialSweep() {
   try {
     return localStorage.getItem(SWEEP_SEEN_KEY) === '1'
@@ -122,16 +139,29 @@ function ShieldIcon({ phase }) {
 }
 
 /**
- * 6-second Blue Team bug spawn & systematic catch HUD.
- * Auto-runs only on the visitor's first visit (persisted in localStorage so
- * page refreshes stay calm), while remaining callable via `window.spawnSecurityActivity()`.
+ * 6-second Blue Team bug spawn & systematic catch HUD synchronized with TalonCompanion.
+ * - First-ever visit: spawns shortly after load (1050ms), then occasionally based on active reading time.
+ * - Returning visits (localStorage flag set): stays quiet on load/refresh, spawning rarely only after
+ *   sustained active time on the site. Still manually callable via `window.spawnSecurityActivity()`.
  */
-export default function ThreatIntercept({ ready }) {
+export default function ThreatIntercept({ ready, onPhaseChange }) {
   const [phase, setPhase] = useState('idle')
   const [scenarioIdx, setScenarioIdx] = useState(0)
   const timersRef = useRef([])
-  const autoRanRef = useRef(false)
+  const phaseRef = useRef('idle')
+  const activeElapsedRef = useRef(0)
   const runCountRef = useRef(0)
+
+  useEffect(() => {
+    phaseRef.current = phase
+    onPhaseChange?.(phase)
+  }, [phase, onPhaseChange])
+
+  useEffect(() => {
+    return () => {
+      onPhaseChange?.('idle')
+    }
+  }, [onPhaseChange])
 
   const clearTimers = useCallback(() => {
     for (const id of timersRef.current) {
@@ -142,6 +172,7 @@ export default function ThreatIntercept({ ready }) {
 
   const launchSweep = useCallback(() => {
     clearTimers()
+    activeElapsedRef.current = 0
     setScenarioIdx(runCountRef.current % SCENARIOS.length)
     runCountRef.current += 1
     setPhase('spawn')
@@ -155,19 +186,60 @@ export default function ThreatIntercept({ ready }) {
     ]
   }, [clearTimers])
 
-  // Auto-run only once per browser (skipped on refreshes and under reduced motion).
+  // Time-spent & visit-aware scheduler (skipped under reduced motion, pauses on hidden tabs).
   useEffect(() => {
-    if (!ready || autoRanRef.current) return
-    autoRanRef.current = true
+    if (!ready) return undefined
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    if (reducedMotion || hasSeenInitialSweep()) return
+    if (reducedMotion) return undefined
 
-    const bootTimer = window.setTimeout(() => {
-      markSweepSeen()
-      launchSweep()
-    }, 1050)
-    return () => window.clearTimeout(bootTimer)
+    const isFirstVisit = !hasSeenInitialSweep()
+    const intervals = isFirstVisit ? FIRST_VISIT_INTERVALS : RETURN_VISIT_INTERVALS
+    let nextIntervalIdx = 0
+    let targetWaitMs = randomInRange(intervals[0][0], intervals[0][1])
+    let bootTimer = 0
+    let tickTimer = 0
+    let cancelled = false
+    activeElapsedRef.current = 0
+
+    const startActiveTimeLoop = () => {
+      if (cancelled || tickTimer) return
+      tickTimer = window.setInterval(() => {
+        if (document.hidden || phaseRef.current !== 'idle') return
+        if (nextIntervalIdx >= intervals.length) {
+          window.clearInterval(tickTimer)
+          tickTimer = 0
+          return
+        }
+
+        activeElapsedRef.current += ACTIVE_TICK_MS
+        if (activeElapsedRef.current >= targetWaitMs) {
+          nextIntervalIdx += 1
+          if (nextIntervalIdx < intervals.length) {
+            const [minMs, maxMs] = intervals[nextIntervalIdx]
+            targetWaitMs = randomInRange(minMs, maxMs)
+          }
+          launchSweep()
+        }
+      }, ACTIVE_TICK_MS)
+    }
+
+    if (isFirstVisit) {
+      bootTimer = window.setTimeout(() => {
+        if (cancelled) return
+        markSweepSeen()
+        launchSweep()
+        startActiveTimeLoop()
+      }, FIRST_VISIT_DELAY_MS)
+    } else {
+      startActiveTimeLoop()
+    }
+
+    return () => {
+      cancelled = true
+      if (bootTimer) window.clearTimeout(bootTimer)
+      if (tickTimer) window.clearInterval(tickTimer)
+    }
   }, [ready, launchSweep])
 
   // Expose manual helpers for console testing/reset without showing UI buttons.
@@ -210,9 +282,11 @@ export default function ThreatIntercept({ ready }) {
             <BugGlyph />
           </div>
           <span className="sweep-actor-tag">
-            {phase === 'contain' || phase === 'secure' || phase === 'exiting'
-              ? 'CAUGHT · ISOLATED'
-              : scenario.tag}
+            {phase === 'contain'
+              ? 'BURNING · ISOLATING'
+              : phase === 'secure' || phase === 'exiting'
+                ? 'CAUGHT · NEUTRALIZED'
+                : scenario.tag}
           </span>
         </div>
       </div>

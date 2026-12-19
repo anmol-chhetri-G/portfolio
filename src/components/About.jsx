@@ -11,7 +11,7 @@ export default function About() {
 
         <div className="about-copy">
           <div className="kicker">01 · about</div>
-          <h2>Defending at wire speed.</h2>
+          <h2>Building defenses from the ground up.</h2>
           <p className="about-lede">{profile.aboutSimple}</p>
           <div className="about-chips">
             {profile.aboutChips.map((chip) => (

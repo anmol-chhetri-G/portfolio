@@ -1,13 +1,15 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 
-const LINKS = [
+const NAV_LINKS = [
   { id: 'about', to: '/#about', label: 'About' },
   { id: 'experience', to: '/#experience', label: 'Experience' },
   { id: 'work', to: '/#work', label: 'Work' },
   { id: 'skills', to: '/#skills', label: 'Skills' },
-  { id: 'contact', to: '/#contact', label: 'Contact' },
 ]
+
+const CONTACT_LINK = { id: 'contact', to: '/#contact', label: 'Contact' }
+const DRAWER_LINKS = [...NAV_LINKS, CONTACT_LINK]
 
 function SunIcon() {
   return (
@@ -38,7 +40,7 @@ export default function Nav({ theme, onToggleTheme }) {
   useEffect(() => {
     if (pathname !== '/') return
 
-    const sections = LINKS.map((l) => document.getElementById(l.id)).filter(Boolean)
+    const sections = DRAWER_LINKS.map((l) => document.getElementById(l.id)).filter(Boolean)
     if (!sections.length) return
 
     const observer = new IntersectionObserver(
@@ -79,7 +81,7 @@ export default function Nav({ theme, onToggleTheme }) {
           </Link>
 
           <div className="nav-links">
-            {LINKS.map((link) => (
+            {NAV_LINKS.map((link) => (
               <Link
                 key={link.to}
                 to={link.to}
@@ -102,8 +104,11 @@ export default function Nav({ theme, onToggleTheme }) {
               {isLight ? <MoonIcon /> : <SunIcon />}
             </button>
 
-            <Link to="/#contact" className="nav-cta">
-              Contact
+            <Link
+              to={CONTACT_LINK.to}
+              className={`nav-cta${activeId === 'contact' ? ' active' : ''}`}
+            >
+              {CONTACT_LINK.label}
             </Link>
 
             <button
@@ -121,7 +126,7 @@ export default function Nav({ theme, onToggleTheme }) {
       </nav>
 
       <div id="mobile-nav-drawer" className={`nav-drawer${drawerOpen ? ' open' : ''}`}>
-        {LINKS.map((link) => (
+        {DRAWER_LINKS.map((link) => (
           <Link key={link.to} to={link.to} onClick={() => setDrawerPath(null)}>
             {link.label}
           </Link>

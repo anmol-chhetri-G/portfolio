@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { profile } from '../data/portfolio'
-import { copyToClipboard } from '../utils/clipboard'
 import HeroAvatar from './HeroAvatar'
 
 const SCRAMBLE_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&'
@@ -22,7 +21,7 @@ function LinkedInIcon() {
   )
 }
 
-export default function Hero({ onToast, ready = true }) {
+export default function Hero({ ready = true }) {
   const [displayName, setDisplayName] = useState(profile.name)
 
   // One-shot text-scramble decode once boot overlay clears (disabled under reduced motion).
@@ -78,9 +77,6 @@ export default function Hero({ onToast, ready = true }) {
               <span className="hero-name-accent">{lastPart}</span>
             </h1>
 
-            <p className="hero-thesis">
-              Hunting signal inside the noise — wire-speed packet inspection and SIEM threat defense.
-            </p>
             <p className="hero-summary">{profile.summary}</p>
 
             <div className="telemetry-bar" aria-label="Key detection metrics">
@@ -96,15 +92,6 @@ export default function Hero({ onToast, ready = true }) {
               <Link className="btn btn-primary" to="/#work">
                 Inspect Detections →
               </Link>
-              <button
-                type="button"
-                className="btn btn-ghost"
-                onClick={() =>
-                  copyToClipboard(profile.email, `Copied ${profile.email}`, onToast)
-                }
-              >
-                Copy Email
-              </button>
 
               <div className="hero-inline-links">
                 <a href={profile.github} target="_blank" rel="noreferrer">

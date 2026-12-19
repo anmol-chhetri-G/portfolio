@@ -111,9 +111,11 @@ try {
   check('follows user dark OS color scheme', shape.theme === 'dark', `theme="${shape.theme}"`)
   check('hero settles to exact headline', shape.heading === 'Anmol Singh Chhetri', `h1 "${shape.heading}"`)
   check(
-    'hero pill & footer drop location, Ex-Cybanext subline, and replay buttons',
+    'hero pill & footer drop location, Ex-Cybanext subline, middot triad, and replay buttons',
     !shape.badge.includes('Kathmandu') &&
       !shape.badge.includes('Open to') &&
+      !shape.badge.includes('·') &&
+      shape.badge === 'Blue Team Security Analyst' &&
       !shape.dossierText.includes('Ex-Cybanext') &&
       shape.footerButtons === 0 &&
       !shape.footerText.includes('react + vite'),
@@ -174,16 +176,35 @@ try {
   )
 
   await page.click('.theme-toggle')
+  await page.waitForFunction(() => document.documentElement.getAttribute('data-theme') === 'light')
+  const dropletMounted = await page.evaluate(
+    () =>
+      Boolean(document.querySelector('.theme-droplet-wave')) ||
+      document.documentElement.classList.contains('theme-transitioning'),
+  )
+  await page.waitForFunction(
+    () =>
+      !document.querySelector('.theme-droplet-wave') &&
+      !document.documentElement.classList.contains('theme-transitioning'),
+    { timeout: 2000 },
+  )
   const toggledTheme = await page.evaluate(() => ({
     attr: document.documentElement.getAttribute('data-theme'),
     saved: localStorage.getItem('asc_theme_mode'),
   }))
   check(
-    'theme toggle switches to light mode and persists',
-    toggledTheme.attr === 'light' && toggledTheme.saved === 'light',
-    `theme="${toggledTheme.attr}"`,
+    'theme toggle animates droplet transition, switches to light mode, and persists',
+    toggledTheme.attr === 'light' && toggledTheme.saved === 'light' && dropletMounted,
+    `theme="${toggledTheme.attr}", droplet=${dropletMounted}`,
   )
   await page.click('.theme-toggle')
+  await page.waitForFunction(
+    () =>
+      document.documentElement.getAttribute('data-theme') === 'dark' &&
+      !document.querySelector('.theme-droplet-wave') &&
+      !document.documentElement.classList.contains('theme-transitioning'),
+    { timeout: 2000 },
+  )
 
   await page.click('[aria-label="Filter projects"] button:has-text("Network IDS")')
   const filteredCount = await page.locator('.project').count()
@@ -204,6 +225,7 @@ try {
 
   const content = await page.evaluate(() => ({
     jobs: [...document.querySelectorAll('#experience .job h3')].map((h) => h.textContent),
+    orgs: [...document.querySelectorAll('#experience .job-org')].map((p) => p.textContent),
     periods: [...document.querySelectorAll('#experience .job-period')].map((s) => s.textContent),
     aboutPhotoLoaded: Boolean(
       document.querySelector('.about-photo-box img')?.getAttribute('src')?.includes('profile') &&
@@ -217,12 +239,16 @@ try {
   }))
   check('about editorial section loads full portrait photo', content.aboutPhotoLoaded)
   check(
-    'experience timeline lists completed Cybanext role and ongoing research',
-    content.jobs.length === 2 &&
+    'experience timeline lists Oasis Infobyte, Cybanext role, and ongoing research',
+    content.jobs.length === 3 &&
       content.jobs[0] === 'Security Analyst' &&
-      content.periods[0] === 'Aug 2026 – Nov 2026' &&
-      content.jobs[1] === 'Security Researcher',
-    `${content.jobs[0]} (${content.periods[0]}) | ${content.jobs[1]}`,
+      content.orgs[0].includes('Oasis Infobyte') &&
+      content.periods[0] === 'Dec 2026 – Present' &&
+      content.jobs[1] === 'Security Analyst' &&
+      content.orgs[1].includes('Cybanext Technologies') &&
+      content.periods[1] === 'Aug 2026 – Nov 2026' &&
+      content.jobs[2] === 'Security Researcher',
+    `${content.orgs[0]} | ${content.orgs[1]} | ${content.jobs[2]}`,
   )
   check(
     'cert showcase renders real cert images + plaques and links all three verified credentials',
@@ -267,13 +293,24 @@ try {
   }))
   await page.evaluate(() => window.spawnSecurityActivity())
   await page.waitForSelector('.sweep-hud[data-phase="spawn"]', { timeout: 1500 })
-  const spawnedBug = await page.evaluate(() => Boolean(document.querySelector('.sweep-bug-svg')))
+  await page.waitForTimeout(120)
+  const spawnSync = await page.evaluate(() => {
+    const f = document.querySelector('.tc-float')
+    return {
+      spawnedBug: Boolean(document.querySelector('.sweep-bug-svg')),
+      companionVisible: Boolean(document.querySelector('.tc-root.is-visible')),
+      companionAnim: f?.getAttribute('data-anim') ?? '',
+      hasLookX: Boolean(f?.style.getPropertyValue('--look-x')),
+    }
+  })
   await page.waitForSelector('.sweep-hud[data-phase="alert"]', { timeout: 2000 })
   const alertGeometry = await page.evaluate(() => {
     const detail = document.querySelector('.sweep-hud-detail')?.textContent ?? ''
     const badge = document.querySelector('.sweep-hud-badge')?.textContent ?? ''
     const actor = document.querySelector('.sweep-actor')?.getBoundingClientRect()
     const avatar = document.querySelector('.hero-avatar-frame')?.getBoundingClientRect()
+    const hud = document.querySelector('.sweep-hud')?.getBoundingClientRect()
+    const chibi = document.querySelector('.tc-launcher')?.getBoundingClientRect()
     const overlapsAvatar = Boolean(
       actor &&
         avatar &&
@@ -282,30 +319,82 @@ try {
         actor.top < avatar.bottom &&
         actor.bottom > avatar.top,
     )
+    const overlapsChibi = Boolean(
+      hud &&
+        chibi &&
+        hud.left < chibi.right &&
+        hud.right > chibi.left &&
+        hud.top < chibi.bottom &&
+        hud.bottom > chibi.top,
+    )
     return {
       hasIp: detail.includes('IP '),
       hasEmDash: detail.includes('—') || badge.includes('—'),
       overlapsAvatar,
+      overlapsChibi,
+      companionAnim: document.querySelector('.tc-float')?.getAttribute('data-anim') ?? '',
     }
   })
   await page.waitForSelector('.sweep-hud[data-phase="contain"]', { timeout: 2500 })
+  await page.waitForTimeout(260)
+  const containSync = await page.evaluate(() => {
+    const bug = document.querySelector('.sweep-bug')
+    const canvas = document.querySelector('.tc-fx-canvas')
+    return {
+      companionAnim: document.querySelector('.tc-float')?.getAttribute('data-anim') ?? '',
+      bugVisible: Boolean(bug && parseFloat(getComputedStyle(bug).opacity) > 0.5),
+      canvasSized: Boolean(canvas && canvas.width > 0 && canvas.height > 0),
+    }
+  })
   await page.waitForSelector('.sweep-hud[data-phase="secure"]', { timeout: 3000 })
-  const secureText = await page.evaluate(
-    () => document.querySelector('.sweep-hud-badge')?.textContent ?? '',
-  )
+  const secureSync = await page.evaluate(() => ({
+    secureText: document.querySelector('.sweep-hud-badge')?.textContent ?? '',
+    hasVictoryTag: Boolean(document.querySelector('.tc-tag')),
+  }))
   await page.waitForSelector('.sweep-hud', { state: 'detached', timeout: 3000 })
+  await page.waitForTimeout(100)
+  const postSweepCombat = await page.evaluate(() =>
+    document.querySelector('.tc-root')?.getAttribute('data-combat'),
+  )
   check(
-    '6s SOC sweep runs cleanly without buttons, stays off avatar, reports IP, and marks SYSTEM SECURE',
+    '6s SOC sweep syncs chibi watch -> charge -> flamethrower -> pop without overlap',
     sweepPrereqs.hasGlobalFn &&
       sweepPrereqs.hasReplayFn &&
       sweepPrereqs.floatingTriggerCount === 0 &&
       sweepPrereqs.seenFlag === '1' &&
-      spawnedBug &&
+      spawnSync.spawnedBug &&
+      spawnSync.companionVisible &&
+      spawnSync.companionAnim === 'watch' &&
+      spawnSync.hasLookX &&
       alertGeometry.hasIp &&
       !alertGeometry.hasEmDash &&
       !alertGeometry.overlapsAvatar &&
-      secureText.includes('SYSTEM SECURE'),
-    `${secureText}`,
+      !alertGeometry.overlapsChibi &&
+      alertGeometry.companionAnim === 'flamethrower-charge' &&
+      containSync.companionAnim === 'flamethrower-blast' &&
+      containSync.bugVisible &&
+      containSync.canvasSized &&
+      secureSync.secureText.includes('SYSTEM SECURE') &&
+      secureSync.hasVictoryTag &&
+      postSweepCombat === null,
+    `spawn=${spawnSync.companionAnim}(look=${spawnSync.hasLookX}), alert=${alertGeometry.companionAnim}(avatarOverlap=${alertGeometry.overlapsAvatar},chibiOverlap=${alertGeometry.overlapsChibi}), contain=${containSync.companionAnim}(bug=${containSync.bugVisible},canvas=${containSync.canvasSized}), tag=${secureSync.hasVictoryTag}, seen=${sweepPrereqs.seenFlag}, post=${postSweepCombat}`,
+  )
+
+  await page.click('.tc-launcher')
+  await page.waitForSelector('.tc-bubble.open', { timeout: 1500 })
+  const bubbleOk = await page.evaluate(() => {
+    const r = document.querySelector('.tc-bubble')?.getBoundingClientRect()
+    return Boolean(r && r.right <= window.innerWidth && r.left >= 0 && r.top >= 0)
+  })
+  await page.keyboard.press('Escape')
+  await page.waitForTimeout(100)
+  const bubbleClosed = await page.evaluate(
+    () => !document.querySelector('.tc-bubble')?.classList.contains('open'),
+  )
+  check(
+    'chibi companion opens speech bubble on click and closes on Escape',
+    bubbleOk && bubbleClosed,
+    `inBounds=${bubbleOk}, closed=${bubbleClosed}`,
   )
 
   // Verify refreshing the page does NOT auto-spawn the bug a second time.
@@ -317,17 +406,65 @@ try {
   const contact = await page.evaluate(() => ({
     heading: document.querySelector('#contact h2')?.textContent ?? '',
     panelText: document.querySelector('.contact-panel')?.textContent ?? '',
-    rows: [...document.querySelectorAll('.contact-panel .contact-row span:first-child')].map(
-      (s) => s.textContent,
+    iconCount: document.querySelectorAll('.contact-icons .contact-icon-btn').length,
+    hasForm: Boolean(
+      document.querySelector('#contact-name') &&
+        document.querySelector('#contact-email') &&
+        document.querySelector('#contact-message') &&
+        document.querySelector('.contact-submit'),
     ),
   }))
   check(
-    'contact section omits Domain/Location and keeps grounded engineering copy',
+    'contact section renders icon links + inline form and omits Domain/Location',
     contact.heading === 'Built for threat detection and SOC operations.' &&
       !contact.panelText.includes('Kirtipur') &&
       !contact.panelText.includes('Domain') &&
-      contact.rows.join('|') === 'Email|GitHub|LinkedIn',
-    contact.rows.join(' · '),
+      contact.iconCount === 4 &&
+      contact.hasForm,
+    `icons=${contact.iconCount}, form=${contact.hasForm}`,
+  )
+
+  await page.click('.contact-submit')
+  const validationText = await page.textContent('.contact-status--error')
+  check(
+    'contact form validates required inputs cleanly before submitting',
+    Boolean(validationText && validationText.includes('name')),
+    validationText ?? 'none',
+  )
+
+  const apiGet = await fetch(`${PREVIEW}/api/contact`)
+  const apiBad = await fetch(`${PREVIEW}/api/contact`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ name: 'A', email: 'bad', message: 'short' }),
+  })
+  const apiHoneypot = await fetch(`${PREVIEW}/api/contact`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: 'Bot',
+      email: 'bot@example.com',
+      message: 'Spam payload with enough length',
+      website: 'https://spam.invalid',
+    }),
+  })
+  const apiValid = await fetch(`${PREVIEW}/api/contact`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      name: 'Verifier',
+      email: 'verifier@example.com',
+      message: 'Testing Cloudflare Worker /api/contact endpoint.',
+    }),
+  })
+  const validJson = await apiValid.json().catch(() => ({}))
+  check(
+    'Worker /api/contact enforces method, validation, honeypot, and mail status',
+    apiGet.status === 405 &&
+      apiBad.status === 400 &&
+      apiHoneypot.status === 200 &&
+      (apiValid.status === 200 || (apiValid.status === 503 && validJson.code === 'MAILER_UNCONFIGURED')),
+    `GET=${apiGet.status}, bad=${apiBad.status}, hp=${apiHoneypot.status}, valid=${apiValid.status}`,
   )
 
   // Programmatic replay of 3D WebGL Flame Charge loader, verify canvas & HUD, then test skip control.
@@ -442,31 +579,59 @@ try {
   )
   check('mobile drawer opens on menu toggle click', Boolean(drawerOpen))
 
+  await mobile.evaluate(() => window.spawnSecurityActivity())
+  await mobile.waitForSelector('.sweep-hud[data-phase="alert"]', { timeout: 2500 })
+  const mobileSync = await mobile.evaluate(() => {
+    const hud = document.querySelector('.sweep-hud')?.getBoundingClientRect()
+    const chibi = document.querySelector('.tc-launcher')?.getBoundingClientRect()
+    const overlapsChibi = Boolean(
+      hud &&
+        chibi &&
+        hud.left < chibi.right &&
+        hud.right > chibi.left &&
+        hud.top < chibi.bottom &&
+        hud.bottom > chibi.top,
+    )
+    return {
+      chibiSize: chibi ? `${Math.round(chibi.width)}x${Math.round(chibi.height)}` : 'missing',
+      overlapsChibi,
+      overflow: document.documentElement.scrollWidth > document.documentElement.clientWidth,
+    }
+  })
+  check(
+    'mobile 375x812 stacks SOC HUD above 52x52 chibi with no overlap or overflow',
+    !mobileSync.overlapsChibi && !mobileSync.overflow && mobileSync.chibiSize === '52x52',
+    `chibi=${mobileSync.chibiSize}, overlap=${mobileSync.overlapsChibi}`,
+  )
+
   // ---- E. Deploy artifacts, HTTP OG asset & security headers ---------------
   let redirects = null
   try {
-    redirects = await readFile(new URL('../dist/_redirects', import.meta.url), 'utf8')
+    redirects = await readFile(new URL('../dist/client/_redirects', import.meta.url), 'utf8')
   } catch {
     redirects = null
   }
   check(
-    'dist/ has no _redirects (would fail Workers deploy)',
+    'dist/client/ has no _redirects (would fail Workers deploy)',
     redirects === null,
     redirects === null ? 'absent' : JSON.stringify(redirects.trim()),
   )
 
-  const headersFile = await readFile(new URL('../dist/_headers', import.meta.url), 'utf8')
+  const workerEntry = await readFile(new URL('../dist/portfolio/index.js', import.meta.url), 'utf8')
+  check('dist/portfolio/index.js Worker bundle is generated', workerEntry.includes('/api/contact'))
+
+  const headersFile = await readFile(new URL('../dist/client/_headers', import.meta.url), 'utf8')
   check(
-    'dist/_headers ships CSP and security headers',
+    'dist/client/_headers ships CSP and security headers',
     headersFile.includes('Content-Security-Policy') &&
       headersFile.includes('X-Content-Type-Options: nosniff'),
   )
 
-  const robots = await readFile(new URL('../dist/robots.txt', import.meta.url), 'utf8')
-  const sitemap = await readFile(new URL('../dist/sitemap.xml', import.meta.url), 'utf8')
-  check('dist/robots.txt points to custom domain sitemap', robots.includes(`${DOMAIN}/sitemap.xml`))
+  const robots = await readFile(new URL('../dist/client/robots.txt', import.meta.url), 'utf8')
+  const sitemap = await readFile(new URL('../dist/client/sitemap.xml', import.meta.url), 'utf8')
+  check('dist/client/robots.txt points to custom domain sitemap', robots.includes(`${DOMAIN}/sitemap.xml`))
   check(
-    'dist/sitemap.xml lists all project URLs on custom domain',
+    'dist/client/sitemap.xml lists all project URLs on custom domain',
     ['network-ids', 'steganography', 'keylogger', 'password-manager'].every((slug) =>
       sitemap.includes(`${DOMAIN}/projects/${slug}`),
     ),

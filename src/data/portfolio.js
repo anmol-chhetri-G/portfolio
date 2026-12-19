@@ -12,7 +12,7 @@ export const profile = {
   firstName: 'Anmol Singh',
   lastName: 'Chhetri',
   eyebrow: "Hello, I'm",
-  badge: 'Incident Triage · Threat Troubleshooting · Remediation',
+  badge: 'Blue Team Security Analyst',
   role: 'Security Analyst · Blue Team Operations & Threat Detection',
   email: 'anmolsinghchetri34@gmail.com',
   domain: 'anmolsinghchhetri.com.np',
@@ -29,10 +29,10 @@ export const profile = {
     { value: '3', label: 'SIEM platforms' },
   ],
   summary:
-    'Incident triage, SIEM detection engineering, and low-level telemetry tools built in Python, Rust, C, and Bash.',
+    'Investigating SIEM alerts, tuning detection rules, and writing custom tools for packet and endpoint visibility.',
   aboutSimple:
-    'I’m a Cybersecurity undergraduate and Security Analyst. I build raw-socket detectors and tune SIEM rules so real intrusions stand out from background noise.',
-  aboutChips: ['Softwarica · Coventry BSc', 'SIEM & Log Triage', 'Packet Telemetry'],
+    'I’m an Ethical Hacking and Cybersecurity undergraduate who prefers writing packet inspectors, Linux input monitors, and detection rules from scratch rather than treating security tools as black boxes.',
+  aboutChips: ['Softwarica · Coventry BSc', 'HackAstra #12 Finalist', 'TryHackMe & HTB'],
   education: [
     {
       title: 'BSc (Hons) Ethical Hacking and Cybersecurity',
@@ -46,6 +46,21 @@ export const profile = {
     },
   ],
   experience: [
+    {
+      role: 'Security Analyst',
+      org: 'Oasis Infobyte',
+      type: 'Internship (1 mo)',
+      period: 'Dec 2026 – Present',
+      location: 'Remote',
+      current: true,
+      points: [
+        {
+          lead: 'Security Analyst Fellowship (Ref: OIB/D2/IP10344)',
+          text: 'Selected for Oasis Infobyte’s 1-month Security Analyst internship, focused on hands-on application of security concepts and applied defensive project work.',
+        },
+      ],
+      tags: ['Security Analysis', 'Applied Defense', 'Hands-On Projects', 'OIB/D2/IP10344'],
+    },
     {
       role: 'Security Analyst',
       org: 'Cybanext Technologies',

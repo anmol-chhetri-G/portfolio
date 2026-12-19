@@ -12,7 +12,7 @@ export default function Home({ onToast, ready }) {
     <>
       <DotGrid />
       <main>
-        <Hero onToast={onToast} ready={ready} />
+        <Hero ready={ready} />
         <About />
         <Experience />
         <Work />

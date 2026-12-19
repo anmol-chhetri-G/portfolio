@@ -1,0 +1,601 @@
+/* ============================================================
+   Chibi Talonflame Companion + Synchronized Flamethrower FX
+   ============================================================ */
+.tc-fx-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 74;
+}
+
+.tc-tag {
+  position: fixed;
+  z-index: 75;
+  pointer-events: none;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(10, 28, 43, 0.94);
+  color: #ffd166;
+  border: 1px solid rgba(249, 157, 27, 0.72);
+  box-shadow: 0 8px 20px rgba(4, 10, 18, 0.45);
+  white-space: nowrap;
+  transform: translate(-50%, -50%);
+  animation: tc-tag-float 1.25s ease-out forwards;
+}
+
+@keyframes tc-tag-float {
+  0% { opacity: 0; transform: translate(-50%, -20%) scale(0.85); }
+  18% { opacity: 1; transform: translate(-50%, -65%) scale(1); }
+  80% { opacity: 1; transform: translate(-50%, -115%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -145%) scale(0.95); }
+}
+
+.tc-root {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 71;
+  opacity: 0;
+  transform: scale(0.82) translateY(10px);
+  pointer-events: none;
+  transition:
+    opacity 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tc-root.is-visible {
+  opacity: 1;
+  transform: scale(1) translateY(0);
+  pointer-events: auto;
+}
+
+.tc-launcher {
+  display: block;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  border: none;
+  padding: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tc-launcher:hover {
+  transform: scale(1.1);
+}
+
+.tc-launcher:active {
+  transform: scale(0.96);
+}
+
+.tc-launcher:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 4px;
+}
+
+.tc-root[data-combat='true'] .tc-launcher:hover {
+  transform: scale(1.04);
+}
+
+.tc-bubble {
+  position: absolute;
+  right: 0;
+  bottom: 72px;
+  width: max-content;
+  max-width: min(232px, calc(100vw - 32px));
+  padding: 10px 14px;
+  border-radius: 14px 14px 4px 14px;
+  background: #0a1c2b;
+  color: #f4eee0;
+  border: 1px solid rgba(249, 157, 27, 0.48);
+  box-shadow: 0 12px 28px rgba(4, 10, 18, 0.42);
+  font-family: var(--sans);
+  font-size: 12.5px;
+  line-height: 1.45;
+  opacity: 0;
+  transform: translateY(8px) scale(0.94);
+  transform-origin: bottom right;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+
+.tc-bubble.open {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.tc-bubble strong {
+  color: #f99d1b;
+  font-weight: 700;
+}
+
+.tc-float {
+  width: 100%;
+  height: 100%;
+  animation: tc-bob 3.4s ease-in-out infinite;
+  filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.35));
+}
+
+.tc-glow {
+  animation: tc-glow-pulse 2.6s ease-in-out infinite;
+  transform-origin: 110px 120px;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.tc-body-group {
+  transform-origin: 110px 168px;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tc-head-group {
+  transform-origin: 110px 118px;
+  transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tc-wing-l {
+  transform-origin: 74px 132px;
+  animation: tc-flap-l 2.8s ease-in-out infinite;
+}
+
+.tc-wing-r {
+  transform-origin: 146px 132px;
+  animation: tc-flap-r 2.8s ease-in-out infinite;
+  animation-delay: -0.9s;
+}
+
+.tc-crest {
+  transform-origin: 110px 54px;
+  animation: tc-crest-sway 2.4s ease-in-out infinite;
+  transition: transform 0.28s ease;
+}
+
+.tc-tail {
+  transform-origin: 118px 158px;
+  animation: tc-tail-wag 3.0s ease-in-out infinite;
+}
+
+.tc-pupil-g {
+  transition: transform 0.16s ease;
+}
+
+.tc-eyelids {
+  transform-box: fill-box;
+  transform-origin: 50% 0%;
+  transform: scaleY(0);
+}
+
+.tc-eyes-happy {
+  opacity: 0;
+  transition: opacity 0.18s ease;
+}
+
+.tc-eyes-normal {
+  opacity: 1;
+  transition: opacity 0.18s ease;
+}
+
+.tc-blush {
+  opacity: 0.22;
+  transition: opacity 0.25s ease;
+}
+
+.tc-beak-lower {
+  transform-origin: 110px 111px;
+  transition: transform 0.12s ease;
+}
+
+.tc-charge-orb {
+  opacity: 0;
+  transform-origin: 110px 113px;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+
+.tc-sparks {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+.tc-pet-hearts {
+  opacity: 0;
+  transition: opacity 0.2s ease;
+}
+
+@keyframes tc-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+
+@keyframes tc-glow-pulse {
+  0%, 100% { opacity: 0.45; transform: scale(1); }
+  50% { opacity: 0.72; transform: scale(1.06); }
+}
+
+@keyframes tc-flap-l {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-6deg); }
+}
+
+@keyframes tc-flap-r {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(6deg); }
+}
+
+@keyframes tc-crest-sway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(3deg); }
+}
+
+@keyframes tc-tail-wag {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(-4deg); }
+}
+
+/* 1. Double Blink */
+.tc-float[data-anim='blink'] .tc-eyelids {
+  animation: tc-double-blink 0.52s ease-in-out forwards;
+}
+
+@keyframes tc-double-blink {
+  0%, 100% { transform: scaleY(0); }
+  22%, 74% { transform: scaleY(1); }
+  48% { transform: scaleY(0); }
+}
+
+/* 2. Curious Fletchling Head Tilt */
+.tc-float[data-anim='head-tilt'] .tc-head-group {
+  animation: tc-head-tilt 1.7s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.tc-float[data-anim='head-tilt'] .tc-crest {
+  animation: tc-crest-perk 1.7s ease-in-out forwards;
+}
+
+@keyframes tc-head-tilt {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  22%, 72% { transform: rotate(-12deg) translateY(-1px); }
+}
+
+@keyframes tc-crest-perk {
+  0%, 100% { transform: rotate(0deg); }
+  25%, 70% { transform: rotate(-6deg); }
+}
+
+/* 3. Falcon Perimeter Scan (Look Around) */
+.tc-float[data-anim='look-around'] .tc-pupil-g {
+  animation: tc-scan 1.8s ease-in-out forwards;
+}
+
+.tc-float[data-anim='look-around'] .tc-head-group {
+  animation: tc-scan-head 1.8s ease-in-out forwards;
+}
+
+@keyframes tc-scan {
+  0%, 100% { transform: translate(0, 0); }
+  20%, 38% { transform: translate(-2.8px, -0.4px); }
+  58%, 78% { transform: translate(2.8px, -0.4px); }
+}
+
+@keyframes tc-scan-head {
+  0%, 100% { transform: rotate(0deg); }
+  20%, 38% { transform: rotate(-4deg); }
+  58%, 78% { transform: rotate(4deg); }
+}
+
+/* 4. Wing Ruffle + Shower Embers */
+.tc-float[data-anim='wing-ruffle'] .tc-wing-l {
+  animation: tc-ruffle-l 0.95s ease-in-out forwards;
+}
+
+.tc-float[data-anim='wing-ruffle'] .tc-wing-r {
+  animation: tc-ruffle-r 0.95s ease-in-out forwards;
+}
+
+.tc-float[data-anim='wing-ruffle'] .tc-body-group {
+  animation: tc-ruffle-body 0.95s ease-in-out forwards;
+}
+
+.tc-float[data-anim='wing-ruffle'] .tc-sparks {
+  opacity: 1;
+}
+
+.tc-float[data-anim='wing-ruffle'] .tc-spark {
+  animation: tc-spark-rise 0.95s ease-out forwards;
+}
+
+@keyframes tc-ruffle-l {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(-28deg); }
+  42% { transform: rotate(6deg); }
+  64% { transform: rotate(-22deg); }
+  82% { transform: rotate(3deg); }
+}
+
+@keyframes tc-ruffle-r {
+  0%, 100% { transform: rotate(0deg); }
+  20% { transform: rotate(28deg); }
+  42% { transform: rotate(-6deg); }
+  64% { transform: rotate(22deg); }
+  82% { transform: rotate(-3deg); }
+}
+
+@keyframes tc-ruffle-body {
+  0%, 100% { transform: scale(1, 1); }
+  25%, 65% { transform: scale(1.04, 0.96); }
+}
+
+@keyframes tc-spark-rise {
+  0% { opacity: 0; transform: translateY(6px) scale(0.5); }
+  25% { opacity: 1; transform: translateY(-4px) scale(1.1); }
+  100% { opacity: 0; transform: translateY(-22px) scale(0.3); }
+}
+
+/* 5. Happy Chirp Hop */
+.tc-float[data-anim='chirp'] .tc-body-group {
+  animation: tc-chirp-hop 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.tc-float[data-anim='chirp'] .tc-beak-lower {
+  animation: tc-chirp-beak 0.85s ease-in-out forwards;
+}
+
+.tc-float[data-anim='chirp'] .tc-crest {
+  animation: tc-chirp-crest 0.85s ease-in-out forwards;
+}
+
+@keyframes tc-chirp-hop {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  18% { transform: translateY(3px) scale(1.06, 0.93); }
+  44% { transform: translateY(-10px) scale(0.96, 1.05); }
+  72% { transform: translateY(1px) scale(1.03, 0.97); }
+}
+
+@keyframes tc-chirp-beak {
+  0%, 20%, 50%, 82%, 100% { transform: translateY(0); }
+  35%, 66% { transform: translateY(4.5px); }
+}
+
+@keyframes tc-chirp-crest {
+  0%, 100% { transform: rotate(0deg); }
+  40% { transform: rotate(-10deg); }
+}
+
+/* 6. Cozy Feather Puff + Tail Wag */
+.tc-float[data-anim='puff'] .tc-body-group {
+  animation: tc-puff-body 1.5s ease-in-out forwards;
+}
+
+.tc-float[data-anim='puff'] .tc-tail {
+  animation: tc-puff-tail 1.5s ease-in-out forwards;
+}
+
+@keyframes tc-puff-body {
+  0%, 100% { transform: scale(1, 1); }
+  30%, 68% { transform: scale(1.08, 0.94); }
+}
+
+@keyframes tc-puff-tail {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-14deg); }
+  50% { transform: rotate(8deg); }
+  75% { transform: rotate(-10deg); }
+}
+
+/* 7. Synchronized Bug Watch -> Flamethrower Charge -> Blast */
+.tc-float[data-anim='watch'] .tc-pupil-g,
+.tc-float[data-anim='flamethrower-charge'] .tc-pupil-g,
+.tc-float[data-anim='flamethrower-blast'] .tc-pupil-g {
+  transform: translate(var(--look-x, -2.2px), var(--look-y, -1.2px)) scale(0.92);
+  transition: none;
+}
+
+.tc-float[data-anim='watch'] .tc-head-group {
+  transform: rotate(calc(var(--aim-dir, -1) * 4deg)) translateY(-1px);
+}
+
+.tc-float[data-anim='watch'] .tc-crest {
+  transform: rotate(-5deg);
+}
+
+.tc-float[data-anim='watch'] .tc-glow {
+  opacity: 0.78;
+  transform: scale(1.08);
+}
+
+.tc-float[data-anim='flamethrower-charge'] .tc-head-group {
+  animation: tc-ft-charge-head 0.45s ease-in forwards;
+}
+
+.tc-float[data-anim='flamethrower-charge'] .tc-wing-l {
+  animation: tc-ft-wing-l 0.45s ease-out forwards;
+}
+
+.tc-float[data-anim='flamethrower-charge'] .tc-wing-r {
+  animation: tc-ft-wing-r 0.45s ease-out forwards;
+}
+
+.tc-float[data-anim='flamethrower-charge'] .tc-glow,
+.tc-float[data-anim='flamethrower-blast'] .tc-glow {
+  opacity: 1;
+  transform: scale(1.2);
+}
+
+.tc-float[data-anim='flamethrower-charge'] .tc-charge-orb {
+  opacity: 1;
+  animation: tc-orb-pulse 0.22s ease-in-out infinite alternate;
+}
+
+.tc-float[data-anim='flamethrower-blast'] .tc-head-group {
+  animation: tc-ft-blast-recoil 0.14s ease-in-out infinite alternate;
+}
+
+.tc-float[data-anim='flamethrower-blast'] .tc-beak-lower {
+  transform: translateY(6.5px);
+}
+
+.tc-float[data-anim='flamethrower-blast'] .tc-wing-l {
+  transform: rotate(-28deg);
+  animation: none;
+}
+
+.tc-float[data-anim='flamethrower-blast'] .tc-wing-r {
+  transform: rotate(28deg);
+  animation: none;
+}
+
+.tc-float[data-anim='flamethrower-blast'] .tc-charge-orb {
+  opacity: 1;
+  transform: scale(1.25);
+}
+
+@keyframes tc-ft-charge-head {
+  0% { transform: translate(0, 0) rotate(0deg); }
+  100% {
+    transform:
+      translate(calc(var(--aim-dir, -1) * -3.5px), -2px)
+      rotate(calc(var(--aim-dir, -1) * -7deg));
+  }
+}
+
+@keyframes tc-ft-blast-recoil {
+  0% {
+    transform:
+      translate(calc(var(--aim-dir, -1) * 2px), 1px)
+      rotate(calc(var(--aim-dir, -1) * 5deg));
+  }
+  100% {
+    transform:
+      translate(calc(var(--aim-dir, -1) * -1px), -1px)
+      rotate(calc(var(--aim-dir, -1) * 2deg));
+  }
+}
+
+@keyframes tc-ft-wing-l {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(-26deg); }
+}
+
+@keyframes tc-ft-wing-r {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(26deg); }
+}
+
+@keyframes tc-orb-pulse {
+  0% { transform: scale(0.8); }
+  100% { transform: scale(1.22); }
+}
+
+/* Hover / Pet Bliss State (disabled during active combat lock) */
+.tc-root:not([data-combat='true']) .tc-launcher:hover .tc-eyes-normal {
+  opacity: 0;
+}
+
+.tc-root:not([data-combat='true']) .tc-launcher:hover .tc-eyes-happy {
+  opacity: 1;
+}
+
+.tc-root:not([data-combat='true']) .tc-launcher:hover .tc-blush {
+  opacity: 0.78;
+}
+
+.tc-root:not([data-combat='true']) .tc-launcher:hover .tc-head-group {
+  animation: tc-pet-nuzzle 0.95s ease-in-out infinite;
+}
+
+.tc-root:not([data-combat='true']) .tc-launcher:hover .tc-crest {
+  animation: tc-pet-crest 0.95s ease-in-out infinite;
+}
+
+.tc-root:not([data-combat='true']) .tc-launcher:hover .tc-wing-l {
+  animation: tc-pet-wing-l 0.7s ease-in-out infinite;
+}
+
+.tc-root:not([data-combat='true']) .tc-launcher:hover .tc-wing-r {
+  animation: tc-pet-wing-r 0.7s ease-in-out infinite;
+}
+
+.tc-root:not([data-combat='true']) .tc-launcher:hover .tc-glow {
+  opacity: 0.92;
+}
+
+.tc-root:not([data-combat='true']) .tc-launcher:hover .tc-pet-hearts {
+  opacity: 1;
+}
+
+.tc-root:not([data-combat='true']) .tc-launcher:hover .tc-heart-float {
+  animation: tc-heart-rise 1.4s ease-out infinite;
+}
+
+@keyframes tc-pet-nuzzle {
+  0%, 100% { transform: translateY(2px) rotate(-5deg) scale(1.03, 0.97); }
+  50% { transform: translateY(5px) rotate(6deg) scale(1.06, 0.94); }
+}
+
+@keyframes tc-pet-crest {
+  0%, 100% { transform: rotate(12deg) scaleY(0.92); }
+  50% { transform: rotate(18deg) scaleY(0.86); }
+}
+
+@keyframes tc-pet-wing-l {
+  0%, 100% { transform: rotate(-4deg); }
+  50% { transform: rotate(-16deg); }
+}
+
+@keyframes tc-pet-wing-r {
+  0%, 100% { transform: rotate(4deg); }
+  50% { transform: rotate(16deg); }
+}
+
+@keyframes tc-heart-rise {
+  0% { opacity: 0; transform: translateY(8px) scale(0.6); }
+  30% { opacity: 1; transform: translateY(-2px) scale(1.05); }
+  100% { opacity: 0; transform: translateY(-20px) scale(0.7); }
+}
+
+@media (max-width: 768px) {
+  .tc-root {
+    right: 16px;
+    bottom: 14px;
+  }
+
+  .tc-launcher {
+    width: 52px;
+    height: 52px;
+  }
+
+  .tc-bubble {
+    bottom: 64px;
+    max-width: min(220px, calc(100vw - 32px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tc-float,
+  .tc-glow,
+  .tc-wing-l,
+  .tc-wing-r,
+  .tc-crest,
+  .tc-tail,
+  .tc-eyelids,
+  .tc-body-group,
+  .tc-head-group,
+  .tc-pupil-g,
+  .tc-beak-lower,
+  .tc-charge-orb,
+  .tc-spark,
+  .tc-heart-float,
+  .tc-tag {
+    animation: none !important;
+  }
+
+  .tc-root {
+    transition: none;
+  }
+}
